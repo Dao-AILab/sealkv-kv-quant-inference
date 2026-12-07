@@ -1,5 +1,7 @@
 # SealKV: Accurate Low-Bit KV Compression for Faster LLM Inference
 
+**Paper:** [arXiv:2612.02036](https://arxiv.org/abs/2612.02036)
+
 **With Computed Permutation Trellis Coding (CPTC), SealKV brings 3.5x KV cache cut and lossless performance not only on GPUs but also upcoming Trainium4 🔥🔥**
 
 ![SealKV serving 16 concurrent requests where BF16 fits 4](assets/serving_demo.gif)
@@ -180,10 +182,16 @@ Apache-2.0 ([LICENSE](LICENSE)). Third-party components and their licenses are l
 
 ## Citation
 
+If you use SealKV, please cite the paper ([arXiv:2612.02036](https://arxiv.org/abs/2612.02036)):
+
 ```bibtex
 @misc{yang2026sealkv,
-  title  = {SealKV: Accurate Low-Bit KV Compression for Faster LLM Inference},
-  author = {Lijie Yang and Tri Dao and Ravi Netravali and Rajarshi Saha and Muhammed Fatih Bal{\i}n},
-  year   = {2026}
+  title         = {SealKV: Accurate Low-Bit KV Compression for Faster LLM Inference},
+  author        = {Lijie Yang and Tri Dao and Ravi Netravali and Rajarshi Saha and Muhammed Fatih Bal{\i}n},
+  year          = {2026},
+  eprint        = {2612.02036},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  url           = {https://arxiv.org/abs/2612.02036}
 }
 ```
