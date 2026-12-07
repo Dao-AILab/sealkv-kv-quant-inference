@@ -1,0 +1,7 @@
+# Extra packages needed by the vendored LongBench metrics (vendor/metrics.py). vendor/metrics.py imports
+# all three at module level, although this package's six tasks only use the QA F1 metric. Install into
+# the same environment as the rest of the project:
+#   pip install -r benchmarks/longbench/requirements.txt
+rouge==1.0.1
+jieba==0.42.1
+fuzzywuzzy==0.18.0

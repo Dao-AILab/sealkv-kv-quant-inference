@@ -1,0 +1,9 @@
+# tau2-bench agent and user-simulator client, in a separate venv (Python 3.12).
+# tau2-bench itself is installed from source by agentic/tau2/setup_tau2.sh: it clones
+# github.com/sierra-research/tau2-bench at commit fc0055dc4e0a316c3f83133267fbd6faaa770992 (v1.0.1) into
+# agentic/tau2/upstream/, applies the patch in agentic/tau2/patches/ and installs it editable.
+litellm==1.82.6
+openai==3.10.0
+statsmodels==0.15.0
+numpy==2.5.3
+pandas==3.0.5

@@ -1,0 +1,10 @@
+{
+  "longbench_data": {
+    "kind": "url",
+    "url": "https://huggingface.co/datasets/zai-org/LongBench/resolve/5e628be450b7e67fb7ae6e201bd6d8f7056f7672/data.zip",
+    "hash_algo": "sha256",
+    "sha256": "cb45b11a4133c6bc1d6a44b0f8e701335ff1e543195db1103472e575857f7f64",
+    "file": "longbench/data.zip",
+    "notes": "LongBench v1 data.zip (all tasks), pinned to the dataset-repository commit with this SHA-256. The repository was renamed from THUDM/LongBench to zai-org/LongBench; the content is the same. build_prompts.py extracts only the six tasks in benchmarks/longbench/arms.py::TASKS into data/<task>.jsonl and verifies each extracted file against benchmarks/longbench/task_hashes.json. Set SEALKV_DATA_LOCAL_LONGBENCH_DATA to a local copy of data.zip with this SHA-256 to skip the download."
+  }
+}

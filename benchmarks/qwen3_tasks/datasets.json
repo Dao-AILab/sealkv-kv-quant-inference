@@ -1,0 +1,56 @@
+{
+  "aime25": {
+    "kind": "hf-dataset",
+    "repo": "math-ai/aime25",
+    "revision": "563bb8404243c5f09de6ec262f2db674fe5bce9b",
+    "split": "test",
+    "file": "aime25.jsonl",
+    "notes": "30 AIME-2025 problems."
+  },
+  "aime26": {
+    "kind": "hf-dataset",
+    "repo": "math-ai/aime26",
+    "revision": "79037aebdb6580008fb960d17cb21fd3099083e3",
+    "split": "test",
+    "file": "aime26.jsonl",
+    "notes": "30 AIME-2026 problems."
+  },
+  "math500": {
+    "kind": "hf-dataset",
+    "repo": "HuggingFaceH4/MATH-500",
+    "revision": "6e4ed1a2a79af7d8630a6b768ec859cb5af4d3be",
+    "split": "test",
+    "file": "math500.jsonl",
+    "notes": "500 MATH problems."
+  },
+  "humaneval": {
+    "kind": "hf-dataset",
+    "repo": "openai/openai_humaneval",
+    "revision": "7dce6050a7d6d172f3cc5c32aa97f52fa1a2e544",
+    "split": "test",
+    "file": "humaneval.jsonl",
+    "notes": "164 HumanEval tasks."
+  },
+  "paul_graham": {
+    "kind": "hf-dataset",
+    "repo": "baber/paul_graham_essays",
+    "revision": "792d672b77d1a67720f7e9820d646358fc18792e",
+    "split": "train",
+    "file": "paul_graham.jsonl",
+    "notes": "Essay haystack for the RULER 'essay' haystack type (niah_single_2/3, niah_multivalue, niah_multiquery). The niah_multikey_2 task uses the 'needle' haystack type and does not need this file, but fetching it keeps benchmarks/ruler/'s other haystack types usable."
+  },
+  "gpqa_diamond": {
+    "kind": "url",
+    "url": "https://openaipublic.blob.core.windows.net/simple-evals/gpqa_diamond.csv",
+    "hash_algo": "md5",
+    "md5": "6a723db56f8c474964f105e77b6f18b1",
+    "file": "gpqa_diamond.csv",
+    "notes": "198-question GPQA-Diamond CSV, OpenAI's simple-evals mirror. Set SEALKV_DATA_LOCAL_GPQA_DIAMOND to a local path to skip the download if you already have a copy with this MD5."
+  },
+  "nltk_punkt_tab": {
+    "kind": "nltk",
+    "package": "punkt_tab",
+    "file": "nltk_punkt_tab.zip",
+    "notes": "Sentence tokenizer RULER's 'essay' haystack type needs (benchmarks/ruler/prepare_niah.py); not needed for niah_multikey_2 alone. Its SHA-256 is whatever this fetch actually downloaded or was pointed at (NLTK does not publish one); set SEALKV_DATA_LOCAL_NLTK_PUNKT_TAB to reuse an existing $NLTK_DATA/tokenizers/punkt_tab.zip instead of downloading."
+  }
+}

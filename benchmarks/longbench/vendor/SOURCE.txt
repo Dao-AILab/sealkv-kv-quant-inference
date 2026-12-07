@@ -1,0 +1,38 @@
+Vendored from LongBench (Bai et al., 2024). Two upstream repositories are involved, for two different
+things this release needs from LongBench:
+
+1. The raw benchmark data (`data.zip`, fetched by `benchmarks/data/fetch_data.py`, not vendored into
+   this repository) comes from the dataset repository, now hosted as zai-org/LongBench on the Hugging
+   Face Hub (formerly published under the THUDM organization; same content). Commit pinned by this
+   release: 5e628be450b7e67fb7ae6e201bd6d8f7056f7672 (the commit whose data.zip has SHA-256
+   cb45b11a4133c6bc1d6a44b0f8e701335ff1e543195db1103472e575857f7f64, the hash this release's data
+   manifest checks -- see benchmarks/longbench/datasets.json and README.md). That repository's tree at
+   this commit holds only `.gitattributes`, `LongBench.py`, `README.md` and `data.zip` -- none of the
+   four files below.
+
+2. The four files vendored into this directory (the prompt-construction and scoring code) come from the
+   separate GitHub code repository, github.com/THUDM/LongBench, commit 2e00731.
+
+Files taken from that repository and their upstream sizes at the pinned commit:
+  LongBench/config/dataset2prompt.json   5437 bytes  -> vendor/dataset2prompt.json  (unmodified)
+  LongBench/config/dataset2maxlen.json    459 bytes  -> vendor/dataset2maxlen.json  (unmodified)
+  LongBench/metrics.py                   5190 bytes  -> vendor/metrics.py           (unmodified)
+  LongBench/pred.py                      8874 bytes  -> vendor/pred.py              (prompt-construction
+                                                                            logic only: the truncation
+                                                                            and chat-template excerpt
+                                                                            this release's own
+                                                                            build_prompts.py follows;
+                                                                            every model-loading and
+                                                                            multi-process generation
+                                                                            branch for the non-Qwen
+                                                                            reference models pred.py
+                                                                            supports is not applicable
+                                                                            here and is not included)
+
+Licence: MIT (see LICENSE in this directory; the same MIT licence covers both the code repository above
+and the dataset repository the data itself comes from).
+
+What this release uses these files for: build_prompts.py follows pred.py's prompt construction
+(dataset2prompt.json's per-task template, middle truncation to 31,500 tokens, the chat-template branch),
+so every arm and both engines read identical prompts. score.py scores predictions with metrics.py's
+qa_f1_score, exactly as published, with no modification.

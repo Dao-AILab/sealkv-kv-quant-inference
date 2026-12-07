@@ -1,0 +1,27 @@
+# SealKV core environment, direct requirements (Python 3.12, Linux x86_64, NVIDIA H100): fused kernels, the
+# vLLM 0.16 plugin, the sealkv_hf quantizer and the benchmark harnesses. setup_env.sh installs this file
+# (pip resolves the remaining dependencies) unless --exact is given, which installs lock-core.txt instead.
+vllm==0.16.0
+torch==2.9.1
+triton==3.5.1
+transformers==4.57.6
+numpy==2.2.6
+ninja==1.13.2
+pytest==9.1.1
+datasets==5.0.0
+huggingface-hub==0.36.2
+scipy==1.18.1
+pandas==3.0.5
+matplotlib==3.11.1
+pyyaml==6.0.3
+tqdm==4.70.0
+requests==2.34.2
+aiohttp==3.14.3
+nvidia-ml-py==13.610.43
+nltk==3.10.3
+wonderwords==3.0.1
+sympy==1.14.0
+latex2sympy2==1.9.1
+antlr4-python3-runtime==4.7.2
+word2number==1.1
+regex==2026.9.3

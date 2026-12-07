@@ -1,0 +1,14 @@
+{
+  "wikitext2": {
+    "description": "WikiText-2-raw test split as a single file (wiki.test.raw).",
+    "url": "https://huggingface.co/datasets/ggml-org/ci/resolve/{commit}/wikitext-2-raw-v1.zip",
+    "commit": "927b3642933080f1b0e811e2f916e14c292992f9",
+    "commit_note": "Hugging Face dataset-repository commit whose wikitext-2-raw-v1.zip matches zip_sha256 below. Pinned to the commit rather than a branch name, so the download stays reproducible if the repository gets more commits.",
+    "archive_member": "wikitext-2-raw/wiki.test.raw",
+    "zip_sha256": "ef7edb566e3e2b2d31b29c1fdb0c89a4cc683597484c3dc2517919c615435a11",
+    "file_sha256": "173c87a53759e0201f33e0ccf978e510c2042d7f2cb78229d9a50d79b9e7dd08",
+    "file_bytes": 1290590,
+    "extract_to": "wikitext2/wiki.test.raw",
+    "verify": ["zip_sha256", "file_sha256"]
+  }
+}

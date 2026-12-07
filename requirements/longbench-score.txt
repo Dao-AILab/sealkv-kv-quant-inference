@@ -1,0 +1,6 @@
+# LongBench v1 scorer (the official THUDM metrics). Installed in its own small venv because it is needed only for
+# scoring (benchmarks/longbench/README.md). Any CPython >= 3.10.
+fuzzywuzzy==0.18.0
+jieba==0.42.1
+rouge==1.0.1
+numpy

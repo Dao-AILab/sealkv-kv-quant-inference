@@ -1,0 +1,11 @@
+# SWE-bench Verified agent and evaluation harness, in a separate venv (Python 3.12). Needs a Docker engine
+# on the host. agentic/swebench/setup_agent_env.sh creates the venv, installs these pins, installs the SWE-bench
+# harness from its pinned source commit (tag v4.1.0 plus one upstream fix) in place of the PyPI wheel below, and
+# clones the public AgentStop scaffold (github.com/brave-experiments/AgentStop, commit 9625cb10d2add5d628e9bdc02538837f4f3fbf12, MIT).
+mini-swe-agent==1.17.5
+swebench==4.1.0
+docker==7.2.0
+litellm==1.83.0
+openai==3.7.0
+datasets==5.0.1
+wrapt<2

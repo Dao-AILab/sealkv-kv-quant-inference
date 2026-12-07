@@ -1,0 +1,49 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sealkv"
+version = "0.1.0"
+description = "SealKV: accurate low-bit KV-cache compression for faster LLM inference (fused decode kernels and a vLLM 0.16 plugin)"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+authors = [{ name = "Lijie Yang" }, { name = "Tri Dao" }, { name = "Ravi Netravali" }, { name = "Rajarshi Saha" }, { name = "Muhammed Fatih Balın" }]
+requires-python = ">=3.12,<3.13"
+# CUDA kernels are JIT-compiled at first use (sm_90a, nvcc 12.8); nothing is compiled at install time.
+dependencies = [
+  "torch==2.9.1",
+  "triton==3.5.1",
+  "numpy==2.2.6",
+  "ninja",
+]
+
+[project.optional-dependencies]
+vllm  = ["vllm==0.16.0", "transformers==4.57.6"]
+eval  = ["datasets==5.0.0", "huggingface-hub==0.36.2", "scipy", "pandas", "nltk", "wonderwords",
+         "sympy", "latex2sympy2==1.9.1", "antlr4-python3-runtime==4.7.2", "word2number", "regex", "pyyaml", "tqdm"]
+bench = ["matplotlib", "aiohttp", "requests", "nvidia-ml-py"]
+test  = ["pytest"]
+
+[tool.setuptools]
+include-package-data = true
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["sealkv*", "sealkv_vllm*", "sealkv_hf*"]
+
+[tool.setuptools.package-data]
+sealkv = ["csrc/*.cu", "csrc/*.cuh", "csrc/*.h", "data/*.bin"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-p no:cacheprovider"
+markers = [
+  "cpu: runs without a GPU and without NVIDIA libraries",
+  "gpu: needs one H100 (sm_90a) and nvcc 12.8",
+  "vllm: needs vLLM 0.16 importable, and a GPU unless marked vllm(gpu=False)",
+  "live: starts a vLLM engine with real model weights",
+  "slow: runs longer than 10 minutes",
+  "heavy: long or large-model run (Qwen3-8B or larger, full benchmark, re-measurement); deselected unless pytest is given --heavy",
+]

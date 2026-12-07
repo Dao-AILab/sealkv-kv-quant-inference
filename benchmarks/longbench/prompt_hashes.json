@@ -1,0 +1,16 @@
+{
+  "narrativeqa": "1404cceaae81fa5c55d788ded638935682b181523b936ac7515320aa87d91c60",
+  "qasper": "9f9d3efbda2fa1c2692565a4068b91c5eee953a32a0ef66dec389f4e7dc9353d",
+  "multifieldqa_en": "769e301a30396e953f3547099e33b666d23a9ca425a9052dd58601339470def6",
+  "hotpotqa": "4506214d11fd8edc5a4e6223a77fac0ec376c307cfa4f6153693c54c62cd404d",
+  "2wikimqa": "4d6bdca0256884f259ac266f72a79adeda37f31cfd922a19e81dbf181a88d638",
+  "qmsum": "218696abadb9b86a8e7a38c7d5314d937f05f6d01e88d499334b9059f5b52932",
+  "triviaqa": "e1ef2732161e419f7e6bc24f967b94e6e11edf55e58574300cd013d9448a95bf",
+  "_meta": {
+    "tokenizer": "Qwen/Qwen3-8B",
+    "tokenizer_fingerprint": "6e7f43147e7da8a9",
+    "max_length": 31500,
+    "verified_bit_exact": ["qasper", "hotpotqa"],
+    "note": "SHA-256 of each prompts/<task>.jsonl file, built with the Qwen3-8B tokenizer (the same tokenizer and chat template as Qwen3-4B, 8B and 14B). The qasper and hotpotqa files were rebuilt with build_prompts.py --models Qwen/Qwen3-8B and match these hashes byte for byte."
+  }
+}

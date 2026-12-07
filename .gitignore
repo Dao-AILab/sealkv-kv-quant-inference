@@ -1,0 +1,34 @@
+# run-time outputs and caches (scripts write only here)
+outputs/
+upstream/
+.cache/
+test_reports/
+env.sh
+.venv/
+# byte code, built extensions, editor and OS files
+__pycache__/
+*.py[cod]
+*.so
+*.o
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+.DS_Store
+._*
+*.swp
+*~
+# logs, tensors, profiles, backups
+*.log
+*.pt
+*.pth
+*.safetensors
+*.ncu-rep
+*.nsys-rep
+*.npy
+*.npz
+*.pkl
+*.bak*
+*.orig
+*.rej
+.env*

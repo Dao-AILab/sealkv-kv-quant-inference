@@ -1,0 +1,36 @@
+{
+  "int_b2_bm0": {
+    "bits": 2,
+    "block_mean": false,
+    "seed": 201,
+    "digest_sha256": "0fb119991b24d562e78f0161d033f00970ee501ef6c969c40e641a407039f12e"
+  },
+  "int_b2_bm1": {
+    "bits": 2,
+    "block_mean": true,
+    "seed": 201,
+    "digest_sha256": "4b8e54565de0ec07aa076e58768b7429d9f9ab95aa604b199850e041b521b4b9"
+  },
+  "int_b4_bm0": {
+    "bits": 4,
+    "block_mean": false,
+    "seed": 201,
+    "digest_sha256": "7cf1ddd9b79c5a18b88faeba383cbfea136923a4a62452ace595f877fc408974"
+  },
+  "int_b4_bm1": {
+    "bits": 4,
+    "block_mean": true,
+    "seed": 201,
+    "digest_sha256": "844237acc4c61569e1d6bc1b3b547bbfe43c250c09f4d37740e5f3b45a3f7814"
+  },
+  "mean_nvfp4": {
+    "fmt": "nvfp4",
+    "seed": 201,
+    "digest_sha256": "e186ea5823774f5f7195a8569e0cf8fc242040cb2b3dc002d892c19fd8a77e1a"
+  },
+  "mean_nvfp8": {
+    "fmt": "nvfp8",
+    "seed": 201,
+    "digest_sha256": "656f9ef9d13e49b349ca69e6a639bc43ccecb72e21c7e53d2aee8dfcbc959e63"
+  }
+}

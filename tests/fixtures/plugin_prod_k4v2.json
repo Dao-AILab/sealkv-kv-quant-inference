@@ -1,0 +1,34 @@
+{
+ "tree": "prod",
+ "width": "k4v2",
+ "kbits": 4,
+ "vbits": 2,
+ "nL": 2,
+ "N": 2,
+ "NKH": 2,
+ "D": 128,
+ "HQ": 8,
+ "L0": [
+  700,
+  4703
+ ],
+ "NSTEP": 300,
+ "final_L": [
+  1000,
+  5003
+ ],
+ "stores": {
+  "sink_k": "967db2644cf3206183c4cfbca118a98133e2174369310bee14f5f7ab437e6308",
+  "sink_v": "ce2a0182d12b55a9ef313e9daf6a838e00b4beec2c8700df920abff06d8c85f3",
+  "ring_k": "19b8e0059f14420876f6195da829d8f25a0720d05addaa7f50fa3b9b720438fd",
+  "ring_v": "1a597624abd267c699b504ba679f421479971512cda4561cf5556a80234234c1",
+  "mid_kc": "5d0de60f166ec4206f786f561544daa29ccb84ff59b2684163881889f6b0db2b",
+  "mid_vc": "f80243338b4f8d575bf90ef6ead247db1d7bea9be2ef42e887f7335817ced8f3",
+  "mid_ks": "d17f3dae34511e60596243ad674f7c9024a76a3897ed52fdcc2e206f58b251bf",
+  "mid_vs": "4a7616199f6eedb773a3fbca07e8bba52918c5a3a2e680c450770124b0ca5248",
+  "mid_mean": "a8c589632d96aed4f4bf49ac9dc66028822229bbedc6dd054d521eec924881da",
+  "L": "469c4fa216781e5bb6018adf1d779a865aa8eca2c077d84db505a94aeb083096",
+  "s": "788818fcd720b2296ad90b68e6e021e5568e6d9a2610a76929c5727512579ec7"
+ },
+ "output_sha256": "78dc6ec21c261092eb897390d1e5fc9ed2d7e5390312a3c14fcc79e35f84d885"
+}

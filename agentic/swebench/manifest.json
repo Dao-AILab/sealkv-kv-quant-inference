@@ -1,0 +1,2502 @@
+[
+  {
+    "idx": 0,
+    "instance_id": "astropy__astropy-12907",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-12907:latest"
+  },
+  {
+    "idx": 1,
+    "instance_id": "astropy__astropy-13033",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-13033:latest"
+  },
+  {
+    "idx": 2,
+    "instance_id": "astropy__astropy-13236",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-13236:latest"
+  },
+  {
+    "idx": 3,
+    "instance_id": "astropy__astropy-13398",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-13398:latest"
+  },
+  {
+    "idx": 4,
+    "instance_id": "astropy__astropy-13453",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-13453:latest"
+  },
+  {
+    "idx": 5,
+    "instance_id": "astropy__astropy-13579",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-13579:latest"
+  },
+  {
+    "idx": 6,
+    "instance_id": "astropy__astropy-13977",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-13977:latest"
+  },
+  {
+    "idx": 7,
+    "instance_id": "astropy__astropy-14096",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-14096:latest"
+  },
+  {
+    "idx": 8,
+    "instance_id": "astropy__astropy-14182",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-14182:latest"
+  },
+  {
+    "idx": 9,
+    "instance_id": "astropy__astropy-14309",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-14309:latest"
+  },
+  {
+    "idx": 10,
+    "instance_id": "astropy__astropy-14365",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-14365:latest"
+  },
+  {
+    "idx": 11,
+    "instance_id": "astropy__astropy-14369",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-14369:latest"
+  },
+  {
+    "idx": 12,
+    "instance_id": "astropy__astropy-14508",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-14508:latest"
+  },
+  {
+    "idx": 13,
+    "instance_id": "astropy__astropy-14539",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-14539:latest"
+  },
+  {
+    "idx": 14,
+    "instance_id": "astropy__astropy-14598",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-14598:latest"
+  },
+  {
+    "idx": 15,
+    "instance_id": "astropy__astropy-14995",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-14995:latest"
+  },
+  {
+    "idx": 16,
+    "instance_id": "astropy__astropy-7166",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-7166:latest"
+  },
+  {
+    "idx": 17,
+    "instance_id": "astropy__astropy-7336",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-7336:latest"
+  },
+  {
+    "idx": 18,
+    "instance_id": "astropy__astropy-7606",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-7606:latest"
+  },
+  {
+    "idx": 19,
+    "instance_id": "astropy__astropy-7671",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-7671:latest"
+  },
+  {
+    "idx": 20,
+    "instance_id": "astropy__astropy-8707",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-8707:latest"
+  },
+  {
+    "idx": 21,
+    "instance_id": "astropy__astropy-8872",
+    "image": "docker.io/swebench/sweb.eval.x86_64.astropy_1776_astropy-8872:latest"
+  },
+  {
+    "idx": 22,
+    "instance_id": "django__django-10097",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-10097:latest"
+  },
+  {
+    "idx": 23,
+    "instance_id": "django__django-10554",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-10554:latest"
+  },
+  {
+    "idx": 24,
+    "instance_id": "django__django-10880",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-10880:latest"
+  },
+  {
+    "idx": 25,
+    "instance_id": "django__django-10914",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-10914:latest"
+  },
+  {
+    "idx": 26,
+    "instance_id": "django__django-10973",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-10973:latest"
+  },
+  {
+    "idx": 27,
+    "instance_id": "django__django-10999",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-10999:latest"
+  },
+  {
+    "idx": 28,
+    "instance_id": "django__django-11066",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11066:latest"
+  },
+  {
+    "idx": 29,
+    "instance_id": "django__django-11087",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11087:latest"
+  },
+  {
+    "idx": 30,
+    "instance_id": "django__django-11095",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11095:latest"
+  },
+  {
+    "idx": 31,
+    "instance_id": "django__django-11099",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11099:latest"
+  },
+  {
+    "idx": 32,
+    "instance_id": "django__django-11119",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11119:latest"
+  },
+  {
+    "idx": 33,
+    "instance_id": "django__django-11133",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11133:latest"
+  },
+  {
+    "idx": 34,
+    "instance_id": "django__django-11138",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11138:latest"
+  },
+  {
+    "idx": 35,
+    "instance_id": "django__django-11141",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11141:latest"
+  },
+  {
+    "idx": 36,
+    "instance_id": "django__django-11149",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11149:latest"
+  },
+  {
+    "idx": 37,
+    "instance_id": "django__django-11163",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11163:latest"
+  },
+  {
+    "idx": 38,
+    "instance_id": "django__django-11179",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11179:latest"
+  },
+  {
+    "idx": 39,
+    "instance_id": "django__django-11206",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11206:latest"
+  },
+  {
+    "idx": 40,
+    "instance_id": "django__django-11211",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11211:latest"
+  },
+  {
+    "idx": 41,
+    "instance_id": "django__django-11239",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11239:latest"
+  },
+  {
+    "idx": 42,
+    "instance_id": "django__django-11265",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11265:latest"
+  },
+  {
+    "idx": 43,
+    "instance_id": "django__django-11276",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11276:latest"
+  },
+  {
+    "idx": 44,
+    "instance_id": "django__django-11292",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11292:latest"
+  },
+  {
+    "idx": 45,
+    "instance_id": "django__django-11299",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11299:latest"
+  },
+  {
+    "idx": 46,
+    "instance_id": "django__django-11333",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11333:latest"
+  },
+  {
+    "idx": 47,
+    "instance_id": "django__django-11400",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11400:latest"
+  },
+  {
+    "idx": 48,
+    "instance_id": "django__django-11433",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11433:latest"
+  },
+  {
+    "idx": 49,
+    "instance_id": "django__django-11451",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11451:latest"
+  },
+  {
+    "idx": 50,
+    "instance_id": "django__django-11477",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11477:latest"
+  },
+  {
+    "idx": 51,
+    "instance_id": "django__django-11490",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11490:latest"
+  },
+  {
+    "idx": 52,
+    "instance_id": "django__django-11532",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11532:latest"
+  },
+  {
+    "idx": 53,
+    "instance_id": "django__django-11551",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11551:latest"
+  },
+  {
+    "idx": 54,
+    "instance_id": "django__django-11555",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11555:latest"
+  },
+  {
+    "idx": 55,
+    "instance_id": "django__django-11603",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11603:latest"
+  },
+  {
+    "idx": 56,
+    "instance_id": "django__django-11728",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11728:latest"
+  },
+  {
+    "idx": 57,
+    "instance_id": "django__django-11734",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11734:latest"
+  },
+  {
+    "idx": 58,
+    "instance_id": "django__django-11740",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11740:latest"
+  },
+  {
+    "idx": 59,
+    "instance_id": "django__django-11749",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11749:latest"
+  },
+  {
+    "idx": 60,
+    "instance_id": "django__django-11790",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11790:latest"
+  },
+  {
+    "idx": 61,
+    "instance_id": "django__django-11815",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11815:latest"
+  },
+  {
+    "idx": 62,
+    "instance_id": "django__django-11820",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11820:latest"
+  },
+  {
+    "idx": 63,
+    "instance_id": "django__django-11848",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11848:latest"
+  },
+  {
+    "idx": 64,
+    "instance_id": "django__django-11880",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11880:latest"
+  },
+  {
+    "idx": 65,
+    "instance_id": "django__django-11885",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11885:latest"
+  },
+  {
+    "idx": 66,
+    "instance_id": "django__django-11951",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11951:latest"
+  },
+  {
+    "idx": 67,
+    "instance_id": "django__django-11964",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11964:latest"
+  },
+  {
+    "idx": 68,
+    "instance_id": "django__django-11999",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-11999:latest"
+  },
+  {
+    "idx": 69,
+    "instance_id": "django__django-12039",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12039:latest"
+  },
+  {
+    "idx": 70,
+    "instance_id": "django__django-12050",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12050:latest"
+  },
+  {
+    "idx": 71,
+    "instance_id": "django__django-12125",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12125:latest"
+  },
+  {
+    "idx": 72,
+    "instance_id": "django__django-12143",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12143:latest"
+  },
+  {
+    "idx": 73,
+    "instance_id": "django__django-12155",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12155:latest"
+  },
+  {
+    "idx": 74,
+    "instance_id": "django__django-12193",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12193:latest"
+  },
+  {
+    "idx": 75,
+    "instance_id": "django__django-12209",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12209:latest"
+  },
+  {
+    "idx": 76,
+    "instance_id": "django__django-12262",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12262:latest"
+  },
+  {
+    "idx": 77,
+    "instance_id": "django__django-12273",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12273:latest"
+  },
+  {
+    "idx": 78,
+    "instance_id": "django__django-12276",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12276:latest"
+  },
+  {
+    "idx": 79,
+    "instance_id": "django__django-12304",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12304:latest"
+  },
+  {
+    "idx": 80,
+    "instance_id": "django__django-12308",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12308:latest"
+  },
+  {
+    "idx": 81,
+    "instance_id": "django__django-12325",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12325:latest"
+  },
+  {
+    "idx": 82,
+    "instance_id": "django__django-12406",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12406:latest"
+  },
+  {
+    "idx": 83,
+    "instance_id": "django__django-12419",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12419:latest"
+  },
+  {
+    "idx": 84,
+    "instance_id": "django__django-12663",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12663:latest"
+  },
+  {
+    "idx": 85,
+    "instance_id": "django__django-12708",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12708:latest"
+  },
+  {
+    "idx": 86,
+    "instance_id": "django__django-12713",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12713:latest"
+  },
+  {
+    "idx": 87,
+    "instance_id": "django__django-12741",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12741:latest"
+  },
+  {
+    "idx": 88,
+    "instance_id": "django__django-12754",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12754:latest"
+  },
+  {
+    "idx": 89,
+    "instance_id": "django__django-12774",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12774:latest"
+  },
+  {
+    "idx": 90,
+    "instance_id": "django__django-12858",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12858:latest"
+  },
+  {
+    "idx": 91,
+    "instance_id": "django__django-12965",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-12965:latest"
+  },
+  {
+    "idx": 92,
+    "instance_id": "django__django-13012",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13012:latest"
+  },
+  {
+    "idx": 93,
+    "instance_id": "django__django-13023",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13023:latest"
+  },
+  {
+    "idx": 94,
+    "instance_id": "django__django-13028",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13028:latest"
+  },
+  {
+    "idx": 95,
+    "instance_id": "django__django-13033",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13033:latest"
+  },
+  {
+    "idx": 96,
+    "instance_id": "django__django-13089",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13089:latest"
+  },
+  {
+    "idx": 97,
+    "instance_id": "django__django-13109",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13109:latest"
+  },
+  {
+    "idx": 98,
+    "instance_id": "django__django-13112",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13112:latest"
+  },
+  {
+    "idx": 99,
+    "instance_id": "django__django-13121",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13121:latest"
+  },
+  {
+    "idx": 100,
+    "instance_id": "django__django-13128",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13128:latest"
+  },
+  {
+    "idx": 101,
+    "instance_id": "django__django-13158",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13158:latest"
+  },
+  {
+    "idx": 102,
+    "instance_id": "django__django-13195",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13195:latest"
+  },
+  {
+    "idx": 103,
+    "instance_id": "django__django-13212",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13212:latest"
+  },
+  {
+    "idx": 104,
+    "instance_id": "django__django-13279",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13279:latest"
+  },
+  {
+    "idx": 105,
+    "instance_id": "django__django-13297",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13297:latest"
+  },
+  {
+    "idx": 106,
+    "instance_id": "django__django-13315",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13315:latest"
+  },
+  {
+    "idx": 107,
+    "instance_id": "django__django-13343",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13343:latest"
+  },
+  {
+    "idx": 108,
+    "instance_id": "django__django-13344",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13344:latest"
+  },
+  {
+    "idx": 109,
+    "instance_id": "django__django-13346",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13346:latest"
+  },
+  {
+    "idx": 110,
+    "instance_id": "django__django-13363",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13363:latest"
+  },
+  {
+    "idx": 111,
+    "instance_id": "django__django-13401",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13401:latest"
+  },
+  {
+    "idx": 112,
+    "instance_id": "django__django-13406",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13406:latest"
+  },
+  {
+    "idx": 113,
+    "instance_id": "django__django-13410",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13410:latest"
+  },
+  {
+    "idx": 114,
+    "instance_id": "django__django-13417",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13417:latest"
+  },
+  {
+    "idx": 115,
+    "instance_id": "django__django-13449",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13449:latest"
+  },
+  {
+    "idx": 116,
+    "instance_id": "django__django-13512",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13512:latest"
+  },
+  {
+    "idx": 117,
+    "instance_id": "django__django-13513",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13513:latest"
+  },
+  {
+    "idx": 118,
+    "instance_id": "django__django-13516",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13516:latest"
+  },
+  {
+    "idx": 119,
+    "instance_id": "django__django-13551",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13551:latest"
+  },
+  {
+    "idx": 120,
+    "instance_id": "django__django-13568",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13568:latest"
+  },
+  {
+    "idx": 121,
+    "instance_id": "django__django-13569",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13569:latest"
+  },
+  {
+    "idx": 122,
+    "instance_id": "django__django-13590",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13590:latest"
+  },
+  {
+    "idx": 123,
+    "instance_id": "django__django-13658",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13658:latest"
+  },
+  {
+    "idx": 124,
+    "instance_id": "django__django-13670",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13670:latest"
+  },
+  {
+    "idx": 125,
+    "instance_id": "django__django-13741",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13741:latest"
+  },
+  {
+    "idx": 126,
+    "instance_id": "django__django-13786",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13786:latest"
+  },
+  {
+    "idx": 127,
+    "instance_id": "django__django-13794",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13794:latest"
+  },
+  {
+    "idx": 128,
+    "instance_id": "django__django-13807",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13807:latest"
+  },
+  {
+    "idx": 129,
+    "instance_id": "django__django-13809",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13809:latest"
+  },
+  {
+    "idx": 130,
+    "instance_id": "django__django-13810",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13810:latest"
+  },
+  {
+    "idx": 131,
+    "instance_id": "django__django-13820",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13820:latest"
+  },
+  {
+    "idx": 132,
+    "instance_id": "django__django-13821",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13821:latest"
+  },
+  {
+    "idx": 133,
+    "instance_id": "django__django-13837",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13837:latest"
+  },
+  {
+    "idx": 134,
+    "instance_id": "django__django-13925",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13925:latest"
+  },
+  {
+    "idx": 135,
+    "instance_id": "django__django-13933",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13933:latest"
+  },
+  {
+    "idx": 136,
+    "instance_id": "django__django-13964",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-13964:latest"
+  },
+  {
+    "idx": 137,
+    "instance_id": "django__django-14007",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14007:latest"
+  },
+  {
+    "idx": 138,
+    "instance_id": "django__django-14011",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14011:latest"
+  },
+  {
+    "idx": 139,
+    "instance_id": "django__django-14017",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14017:latest"
+  },
+  {
+    "idx": 140,
+    "instance_id": "django__django-14034",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14034:latest"
+  },
+  {
+    "idx": 141,
+    "instance_id": "django__django-14053",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14053:latest"
+  },
+  {
+    "idx": 142,
+    "instance_id": "django__django-14089",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14089:latest"
+  },
+  {
+    "idx": 143,
+    "instance_id": "django__django-14122",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14122:latest"
+  },
+  {
+    "idx": 144,
+    "instance_id": "django__django-14140",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14140:latest"
+  },
+  {
+    "idx": 145,
+    "instance_id": "django__django-14155",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14155:latest"
+  },
+  {
+    "idx": 146,
+    "instance_id": "django__django-14170",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14170:latest"
+  },
+  {
+    "idx": 147,
+    "instance_id": "django__django-14238",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14238:latest"
+  },
+  {
+    "idx": 148,
+    "instance_id": "django__django-14311",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14311:latest"
+  },
+  {
+    "idx": 149,
+    "instance_id": "django__django-14315",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14315:latest"
+  },
+  {
+    "idx": 150,
+    "instance_id": "django__django-14349",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14349:latest"
+  },
+  {
+    "idx": 151,
+    "instance_id": "django__django-14351",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14351:latest"
+  },
+  {
+    "idx": 152,
+    "instance_id": "django__django-14373",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14373:latest"
+  },
+  {
+    "idx": 153,
+    "instance_id": "django__django-14376",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14376:latest"
+  },
+  {
+    "idx": 154,
+    "instance_id": "django__django-14404",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14404:latest"
+  },
+  {
+    "idx": 155,
+    "instance_id": "django__django-14434",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14434:latest"
+  },
+  {
+    "idx": 156,
+    "instance_id": "django__django-14493",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14493:latest"
+  },
+  {
+    "idx": 157,
+    "instance_id": "django__django-14500",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14500:latest"
+  },
+  {
+    "idx": 158,
+    "instance_id": "django__django-14534",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14534:latest"
+  },
+  {
+    "idx": 159,
+    "instance_id": "django__django-14539",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14539:latest"
+  },
+  {
+    "idx": 160,
+    "instance_id": "django__django-14559",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14559:latest"
+  },
+  {
+    "idx": 161,
+    "instance_id": "django__django-14580",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14580:latest"
+  },
+  {
+    "idx": 162,
+    "instance_id": "django__django-14608",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14608:latest"
+  },
+  {
+    "idx": 163,
+    "instance_id": "django__django-14631",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14631:latest"
+  },
+  {
+    "idx": 164,
+    "instance_id": "django__django-14672",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14672:latest"
+  },
+  {
+    "idx": 165,
+    "instance_id": "django__django-14725",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14725:latest"
+  },
+  {
+    "idx": 166,
+    "instance_id": "django__django-14752",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14752:latest"
+  },
+  {
+    "idx": 167,
+    "instance_id": "django__django-14765",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14765:latest"
+  },
+  {
+    "idx": 168,
+    "instance_id": "django__django-14771",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14771:latest"
+  },
+  {
+    "idx": 169,
+    "instance_id": "django__django-14787",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14787:latest"
+  },
+  {
+    "idx": 170,
+    "instance_id": "django__django-14792",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14792:latest"
+  },
+  {
+    "idx": 171,
+    "instance_id": "django__django-14855",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14855:latest"
+  },
+  {
+    "idx": 172,
+    "instance_id": "django__django-14915",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14915:latest"
+  },
+  {
+    "idx": 173,
+    "instance_id": "django__django-14999",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-14999:latest"
+  },
+  {
+    "idx": 174,
+    "instance_id": "django__django-15022",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15022:latest"
+  },
+  {
+    "idx": 175,
+    "instance_id": "django__django-15037",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15037:latest"
+  },
+  {
+    "idx": 176,
+    "instance_id": "django__django-15098",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15098:latest"
+  },
+  {
+    "idx": 177,
+    "instance_id": "django__django-15103",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15103:latest"
+  },
+  {
+    "idx": 178,
+    "instance_id": "django__django-15104",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15104:latest"
+  },
+  {
+    "idx": 179,
+    "instance_id": "django__django-15127",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15127:latest"
+  },
+  {
+    "idx": 180,
+    "instance_id": "django__django-15128",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15128:latest"
+  },
+  {
+    "idx": 181,
+    "instance_id": "django__django-15161",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15161:latest"
+  },
+  {
+    "idx": 182,
+    "instance_id": "django__django-15252",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15252:latest"
+  },
+  {
+    "idx": 183,
+    "instance_id": "django__django-15268",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15268:latest"
+  },
+  {
+    "idx": 184,
+    "instance_id": "django__django-15277",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15277:latest"
+  },
+  {
+    "idx": 185,
+    "instance_id": "django__django-15278",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15278:latest"
+  },
+  {
+    "idx": 186,
+    "instance_id": "django__django-15280",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15280:latest"
+  },
+  {
+    "idx": 187,
+    "instance_id": "django__django-15315",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15315:latest"
+  },
+  {
+    "idx": 188,
+    "instance_id": "django__django-15368",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15368:latest"
+  },
+  {
+    "idx": 189,
+    "instance_id": "django__django-15375",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15375:latest"
+  },
+  {
+    "idx": 190,
+    "instance_id": "django__django-15380",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15380:latest"
+  },
+  {
+    "idx": 191,
+    "instance_id": "django__django-15382",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15382:latest"
+  },
+  {
+    "idx": 192,
+    "instance_id": "django__django-15467",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15467:latest"
+  },
+  {
+    "idx": 193,
+    "instance_id": "django__django-15499",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15499:latest"
+  },
+  {
+    "idx": 194,
+    "instance_id": "django__django-15503",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15503:latest"
+  },
+  {
+    "idx": 195,
+    "instance_id": "django__django-15525",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15525:latest"
+  },
+  {
+    "idx": 196,
+    "instance_id": "django__django-15554",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15554:latest"
+  },
+  {
+    "idx": 197,
+    "instance_id": "django__django-15561",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15561:latest"
+  },
+  {
+    "idx": 198,
+    "instance_id": "django__django-15563",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15563:latest"
+  },
+  {
+    "idx": 199,
+    "instance_id": "django__django-15569",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15569:latest"
+  },
+  {
+    "idx": 200,
+    "instance_id": "django__django-15572",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15572:latest"
+  },
+  {
+    "idx": 201,
+    "instance_id": "django__django-15629",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15629:latest"
+  },
+  {
+    "idx": 202,
+    "instance_id": "django__django-15695",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15695:latest"
+  },
+  {
+    "idx": 203,
+    "instance_id": "django__django-15731",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15731:latest"
+  },
+  {
+    "idx": 204,
+    "instance_id": "django__django-15732",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15732:latest"
+  },
+  {
+    "idx": 205,
+    "instance_id": "django__django-15741",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15741:latest"
+  },
+  {
+    "idx": 206,
+    "instance_id": "django__django-15814",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15814:latest"
+  },
+  {
+    "idx": 207,
+    "instance_id": "django__django-15851",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15851:latest"
+  },
+  {
+    "idx": 208,
+    "instance_id": "django__django-15863",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15863:latest"
+  },
+  {
+    "idx": 209,
+    "instance_id": "django__django-15916",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15916:latest"
+  },
+  {
+    "idx": 210,
+    "instance_id": "django__django-15930",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15930:latest"
+  },
+  {
+    "idx": 211,
+    "instance_id": "django__django-15957",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15957:latest"
+  },
+  {
+    "idx": 212,
+    "instance_id": "django__django-15973",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15973:latest"
+  },
+  {
+    "idx": 213,
+    "instance_id": "django__django-15987",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-15987:latest"
+  },
+  {
+    "idx": 214,
+    "instance_id": "django__django-16032",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16032:latest"
+  },
+  {
+    "idx": 215,
+    "instance_id": "django__django-16082",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16082:latest"
+  },
+  {
+    "idx": 216,
+    "instance_id": "django__django-16100",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16100:latest"
+  },
+  {
+    "idx": 217,
+    "instance_id": "django__django-16116",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16116:latest"
+  },
+  {
+    "idx": 218,
+    "instance_id": "django__django-16136",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16136:latest"
+  },
+  {
+    "idx": 219,
+    "instance_id": "django__django-16139",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16139:latest"
+  },
+  {
+    "idx": 220,
+    "instance_id": "django__django-16145",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16145:latest"
+  },
+  {
+    "idx": 221,
+    "instance_id": "django__django-16255",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16255:latest"
+  },
+  {
+    "idx": 222,
+    "instance_id": "django__django-16256",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16256:latest"
+  },
+  {
+    "idx": 223,
+    "instance_id": "django__django-16263",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16263:latest"
+  },
+  {
+    "idx": 224,
+    "instance_id": "django__django-16315",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16315:latest"
+  },
+  {
+    "idx": 225,
+    "instance_id": "django__django-16333",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16333:latest"
+  },
+  {
+    "idx": 226,
+    "instance_id": "django__django-16429",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16429:latest"
+  },
+  {
+    "idx": 227,
+    "instance_id": "django__django-16454",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16454:latest"
+  },
+  {
+    "idx": 228,
+    "instance_id": "django__django-16485",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16485:latest"
+  },
+  {
+    "idx": 229,
+    "instance_id": "django__django-16493",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16493:latest"
+  },
+  {
+    "idx": 230,
+    "instance_id": "django__django-16502",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16502:latest"
+  },
+  {
+    "idx": 231,
+    "instance_id": "django__django-16527",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16527:latest"
+  },
+  {
+    "idx": 232,
+    "instance_id": "django__django-16560",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16560:latest"
+  },
+  {
+    "idx": 233,
+    "instance_id": "django__django-16569",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16569:latest"
+  },
+  {
+    "idx": 234,
+    "instance_id": "django__django-16595",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16595:latest"
+  },
+  {
+    "idx": 235,
+    "instance_id": "django__django-16612",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16612:latest"
+  },
+  {
+    "idx": 236,
+    "instance_id": "django__django-16631",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16631:latest"
+  },
+  {
+    "idx": 237,
+    "instance_id": "django__django-16642",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16642:latest"
+  },
+  {
+    "idx": 238,
+    "instance_id": "django__django-16661",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16661:latest"
+  },
+  {
+    "idx": 239,
+    "instance_id": "django__django-16662",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16662:latest"
+  },
+  {
+    "idx": 240,
+    "instance_id": "django__django-16667",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16667:latest"
+  },
+  {
+    "idx": 241,
+    "instance_id": "django__django-16801",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16801:latest"
+  },
+  {
+    "idx": 242,
+    "instance_id": "django__django-16819",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16819:latest"
+  },
+  {
+    "idx": 243,
+    "instance_id": "django__django-16877",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16877:latest"
+  },
+  {
+    "idx": 244,
+    "instance_id": "django__django-16899",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16899:latest"
+  },
+  {
+    "idx": 245,
+    "instance_id": "django__django-16901",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16901:latest"
+  },
+  {
+    "idx": 246,
+    "instance_id": "django__django-16938",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16938:latest"
+  },
+  {
+    "idx": 247,
+    "instance_id": "django__django-16950",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-16950:latest"
+  },
+  {
+    "idx": 248,
+    "instance_id": "django__django-17029",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-17029:latest"
+  },
+  {
+    "idx": 249,
+    "instance_id": "django__django-17084",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-17084:latest"
+  },
+  {
+    "idx": 250,
+    "instance_id": "django__django-17087",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-17087:latest"
+  },
+  {
+    "idx": 251,
+    "instance_id": "django__django-7530",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-7530:latest"
+  },
+  {
+    "idx": 252,
+    "instance_id": "django__django-9296",
+    "image": "docker.io/swebench/sweb.eval.x86_64.django_1776_django-9296:latest"
+  },
+  {
+    "idx": 253,
+    "instance_id": "matplotlib__matplotlib-13989",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-13989:latest"
+  },
+  {
+    "idx": 254,
+    "instance_id": "matplotlib__matplotlib-14623",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-14623:latest"
+  },
+  {
+    "idx": 255,
+    "instance_id": "matplotlib__matplotlib-20488",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-20488:latest"
+  },
+  {
+    "idx": 256,
+    "instance_id": "matplotlib__matplotlib-20676",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-20676:latest"
+  },
+  {
+    "idx": 257,
+    "instance_id": "matplotlib__matplotlib-20826",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-20826:latest"
+  },
+  {
+    "idx": 258,
+    "instance_id": "matplotlib__matplotlib-20859",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-20859:latest"
+  },
+  {
+    "idx": 259,
+    "instance_id": "matplotlib__matplotlib-21568",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-21568:latest"
+  },
+  {
+    "idx": 260,
+    "instance_id": "matplotlib__matplotlib-22719",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-22719:latest"
+  },
+  {
+    "idx": 261,
+    "instance_id": "matplotlib__matplotlib-22865",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-22865:latest"
+  },
+  {
+    "idx": 262,
+    "instance_id": "matplotlib__matplotlib-22871",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-22871:latest"
+  },
+  {
+    "idx": 263,
+    "instance_id": "matplotlib__matplotlib-23299",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-23299:latest"
+  },
+  {
+    "idx": 264,
+    "instance_id": "matplotlib__matplotlib-23314",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-23314:latest"
+  },
+  {
+    "idx": 265,
+    "instance_id": "matplotlib__matplotlib-23412",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-23412:latest"
+  },
+  {
+    "idx": 266,
+    "instance_id": "matplotlib__matplotlib-23476",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-23476:latest"
+  },
+  {
+    "idx": 267,
+    "instance_id": "matplotlib__matplotlib-24026",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-24026:latest"
+  },
+  {
+    "idx": 268,
+    "instance_id": "matplotlib__matplotlib-24149",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-24149:latest"
+  },
+  {
+    "idx": 269,
+    "instance_id": "matplotlib__matplotlib-24177",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-24177:latest"
+  },
+  {
+    "idx": 270,
+    "instance_id": "matplotlib__matplotlib-24570",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-24570:latest"
+  },
+  {
+    "idx": 271,
+    "instance_id": "matplotlib__matplotlib-24627",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-24627:latest"
+  },
+  {
+    "idx": 272,
+    "instance_id": "matplotlib__matplotlib-24637",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-24637:latest"
+  },
+  {
+    "idx": 273,
+    "instance_id": "matplotlib__matplotlib-24870",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-24870:latest"
+  },
+  {
+    "idx": 274,
+    "instance_id": "matplotlib__matplotlib-24970",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-24970:latest"
+  },
+  {
+    "idx": 275,
+    "instance_id": "matplotlib__matplotlib-25122",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-25122:latest"
+  },
+  {
+    "idx": 276,
+    "instance_id": "matplotlib__matplotlib-25287",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-25287:latest"
+  },
+  {
+    "idx": 277,
+    "instance_id": "matplotlib__matplotlib-25311",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-25311:latest"
+  },
+  {
+    "idx": 278,
+    "instance_id": "matplotlib__matplotlib-25332",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-25332:latest"
+  },
+  {
+    "idx": 279,
+    "instance_id": "matplotlib__matplotlib-25479",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-25479:latest"
+  },
+  {
+    "idx": 280,
+    "instance_id": "matplotlib__matplotlib-25775",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-25775:latest"
+  },
+  {
+    "idx": 281,
+    "instance_id": "matplotlib__matplotlib-25960",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-25960:latest"
+  },
+  {
+    "idx": 282,
+    "instance_id": "matplotlib__matplotlib-26113",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-26113:latest"
+  },
+  {
+    "idx": 283,
+    "instance_id": "matplotlib__matplotlib-26208",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-26208:latest"
+  },
+  {
+    "idx": 284,
+    "instance_id": "matplotlib__matplotlib-26291",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-26291:latest"
+  },
+  {
+    "idx": 285,
+    "instance_id": "matplotlib__matplotlib-26342",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-26342:latest"
+  },
+  {
+    "idx": 286,
+    "instance_id": "matplotlib__matplotlib-26466",
+    "image": "docker.io/swebench/sweb.eval.x86_64.matplotlib_1776_matplotlib-26466:latest"
+  },
+  {
+    "idx": 287,
+    "instance_id": "mwaskom__seaborn-3069",
+    "image": "docker.io/swebench/sweb.eval.x86_64.mwaskom_1776_seaborn-3069:latest"
+  },
+  {
+    "idx": 288,
+    "instance_id": "mwaskom__seaborn-3187",
+    "image": "docker.io/swebench/sweb.eval.x86_64.mwaskom_1776_seaborn-3187:latest"
+  },
+  {
+    "idx": 289,
+    "instance_id": "pallets__flask-5014",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pallets_1776_flask-5014:latest"
+  },
+  {
+    "idx": 290,
+    "instance_id": "psf__requests-1142",
+    "image": "docker.io/swebench/sweb.eval.x86_64.psf_1776_requests-1142:latest"
+  },
+  {
+    "idx": 291,
+    "instance_id": "psf__requests-1724",
+    "image": "docker.io/swebench/sweb.eval.x86_64.psf_1776_requests-1724:latest"
+  },
+  {
+    "idx": 292,
+    "instance_id": "psf__requests-1766",
+    "image": "docker.io/swebench/sweb.eval.x86_64.psf_1776_requests-1766:latest"
+  },
+  {
+    "idx": 293,
+    "instance_id": "psf__requests-1921",
+    "image": "docker.io/swebench/sweb.eval.x86_64.psf_1776_requests-1921:latest"
+  },
+  {
+    "idx": 294,
+    "instance_id": "psf__requests-2317",
+    "image": "docker.io/swebench/sweb.eval.x86_64.psf_1776_requests-2317:latest"
+  },
+  {
+    "idx": 295,
+    "instance_id": "psf__requests-2931",
+    "image": "docker.io/swebench/sweb.eval.x86_64.psf_1776_requests-2931:latest"
+  },
+  {
+    "idx": 296,
+    "instance_id": "psf__requests-5414",
+    "image": "docker.io/swebench/sweb.eval.x86_64.psf_1776_requests-5414:latest"
+  },
+  {
+    "idx": 297,
+    "instance_id": "psf__requests-6028",
+    "image": "docker.io/swebench/sweb.eval.x86_64.psf_1776_requests-6028:latest"
+  },
+  {
+    "idx": 298,
+    "instance_id": "pydata__xarray-2905",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-2905:latest"
+  },
+  {
+    "idx": 299,
+    "instance_id": "pydata__xarray-3095",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-3095:latest"
+  },
+  {
+    "idx": 300,
+    "instance_id": "pydata__xarray-3151",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-3151:latest"
+  },
+  {
+    "idx": 301,
+    "instance_id": "pydata__xarray-3305",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-3305:latest"
+  },
+  {
+    "idx": 302,
+    "instance_id": "pydata__xarray-3677",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-3677:latest"
+  },
+  {
+    "idx": 303,
+    "instance_id": "pydata__xarray-3993",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-3993:latest"
+  },
+  {
+    "idx": 304,
+    "instance_id": "pydata__xarray-4075",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-4075:latest"
+  },
+  {
+    "idx": 305,
+    "instance_id": "pydata__xarray-4094",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-4094:latest"
+  },
+  {
+    "idx": 306,
+    "instance_id": "pydata__xarray-4356",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-4356:latest"
+  },
+  {
+    "idx": 307,
+    "instance_id": "pydata__xarray-4629",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-4629:latest"
+  },
+  {
+    "idx": 308,
+    "instance_id": "pydata__xarray-4687",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-4687:latest"
+  },
+  {
+    "idx": 309,
+    "instance_id": "pydata__xarray-4695",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-4695:latest"
+  },
+  {
+    "idx": 310,
+    "instance_id": "pydata__xarray-4966",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-4966:latest"
+  },
+  {
+    "idx": 311,
+    "instance_id": "pydata__xarray-6461",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-6461:latest"
+  },
+  {
+    "idx": 312,
+    "instance_id": "pydata__xarray-6599",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-6599:latest"
+  },
+  {
+    "idx": 313,
+    "instance_id": "pydata__xarray-6721",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-6721:latest"
+  },
+  {
+    "idx": 314,
+    "instance_id": "pydata__xarray-6744",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-6744:latest"
+  },
+  {
+    "idx": 315,
+    "instance_id": "pydata__xarray-6938",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-6938:latest"
+  },
+  {
+    "idx": 316,
+    "instance_id": "pydata__xarray-6992",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-6992:latest"
+  },
+  {
+    "idx": 317,
+    "instance_id": "pydata__xarray-7229",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-7229:latest"
+  },
+  {
+    "idx": 318,
+    "instance_id": "pydata__xarray-7233",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-7233:latest"
+  },
+  {
+    "idx": 319,
+    "instance_id": "pydata__xarray-7393",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pydata_1776_xarray-7393:latest"
+  },
+  {
+    "idx": 320,
+    "instance_id": "pylint-dev__pylint-4551",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-4551:latest"
+  },
+  {
+    "idx": 321,
+    "instance_id": "pylint-dev__pylint-4604",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-4604:latest"
+  },
+  {
+    "idx": 322,
+    "instance_id": "pylint-dev__pylint-4661",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-4661:latest"
+  },
+  {
+    "idx": 323,
+    "instance_id": "pylint-dev__pylint-4970",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-4970:latest"
+  },
+  {
+    "idx": 324,
+    "instance_id": "pylint-dev__pylint-6386",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-6386:latest"
+  },
+  {
+    "idx": 325,
+    "instance_id": "pylint-dev__pylint-6528",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-6528:latest"
+  },
+  {
+    "idx": 326,
+    "instance_id": "pylint-dev__pylint-6903",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-6903:latest"
+  },
+  {
+    "idx": 327,
+    "instance_id": "pylint-dev__pylint-7080",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-7080:latest"
+  },
+  {
+    "idx": 328,
+    "instance_id": "pylint-dev__pylint-7277",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-7277:latest"
+  },
+  {
+    "idx": 329,
+    "instance_id": "pylint-dev__pylint-8898",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pylint-dev_1776_pylint-8898:latest"
+  },
+  {
+    "idx": 330,
+    "instance_id": "pytest-dev__pytest-10051",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-10051:latest"
+  },
+  {
+    "idx": 331,
+    "instance_id": "pytest-dev__pytest-10081",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-10081:latest"
+  },
+  {
+    "idx": 332,
+    "instance_id": "pytest-dev__pytest-10356",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-10356:latest"
+  },
+  {
+    "idx": 333,
+    "instance_id": "pytest-dev__pytest-5262",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-5262:latest"
+  },
+  {
+    "idx": 334,
+    "instance_id": "pytest-dev__pytest-5631",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-5631:latest"
+  },
+  {
+    "idx": 335,
+    "instance_id": "pytest-dev__pytest-5787",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-5787:latest"
+  },
+  {
+    "idx": 336,
+    "instance_id": "pytest-dev__pytest-5809",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-5809:latest"
+  },
+  {
+    "idx": 337,
+    "instance_id": "pytest-dev__pytest-5840",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-5840:latest"
+  },
+  {
+    "idx": 338,
+    "instance_id": "pytest-dev__pytest-6197",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-6197:latest"
+  },
+  {
+    "idx": 339,
+    "instance_id": "pytest-dev__pytest-6202",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-6202:latest"
+  },
+  {
+    "idx": 340,
+    "instance_id": "pytest-dev__pytest-7205",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-7205:latest"
+  },
+  {
+    "idx": 341,
+    "instance_id": "pytest-dev__pytest-7236",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-7236:latest"
+  },
+  {
+    "idx": 342,
+    "instance_id": "pytest-dev__pytest-7324",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-7324:latest"
+  },
+  {
+    "idx": 343,
+    "instance_id": "pytest-dev__pytest-7432",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-7432:latest"
+  },
+  {
+    "idx": 344,
+    "instance_id": "pytest-dev__pytest-7490",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-7490:latest"
+  },
+  {
+    "idx": 345,
+    "instance_id": "pytest-dev__pytest-7521",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-7521:latest"
+  },
+  {
+    "idx": 346,
+    "instance_id": "pytest-dev__pytest-7571",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-7571:latest"
+  },
+  {
+    "idx": 347,
+    "instance_id": "pytest-dev__pytest-7982",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-7982:latest"
+  },
+  {
+    "idx": 348,
+    "instance_id": "pytest-dev__pytest-8399",
+    "image": "docker.io/swebench/sweb.eval.x86_64.pytest-dev_1776_pytest-8399:latest"
+  },
+  {
+    "idx": 349,
+    "instance_id": "scikit-learn__scikit-learn-10297",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-10297:latest"
+  },
+  {
+    "idx": 350,
+    "instance_id": "scikit-learn__scikit-learn-10844",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-10844:latest"
+  },
+  {
+    "idx": 351,
+    "instance_id": "scikit-learn__scikit-learn-10908",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-10908:latest"
+  },
+  {
+    "idx": 352,
+    "instance_id": "scikit-learn__scikit-learn-11310",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-11310:latest"
+  },
+  {
+    "idx": 353,
+    "instance_id": "scikit-learn__scikit-learn-11578",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-11578:latest"
+  },
+  {
+    "idx": 354,
+    "instance_id": "scikit-learn__scikit-learn-12585",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-12585:latest"
+  },
+  {
+    "idx": 355,
+    "instance_id": "scikit-learn__scikit-learn-12682",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-12682:latest"
+  },
+  {
+    "idx": 356,
+    "instance_id": "scikit-learn__scikit-learn-12973",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-12973:latest"
+  },
+  {
+    "idx": 357,
+    "instance_id": "scikit-learn__scikit-learn-13124",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-13124:latest"
+  },
+  {
+    "idx": 358,
+    "instance_id": "scikit-learn__scikit-learn-13135",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-13135:latest"
+  },
+  {
+    "idx": 359,
+    "instance_id": "scikit-learn__scikit-learn-13142",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-13142:latest"
+  },
+  {
+    "idx": 360,
+    "instance_id": "scikit-learn__scikit-learn-13328",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-13328:latest"
+  },
+  {
+    "idx": 361,
+    "instance_id": "scikit-learn__scikit-learn-13439",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-13439:latest"
+  },
+  {
+    "idx": 362,
+    "instance_id": "scikit-learn__scikit-learn-13496",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-13496:latest"
+  },
+  {
+    "idx": 363,
+    "instance_id": "scikit-learn__scikit-learn-13779",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-13779:latest"
+  },
+  {
+    "idx": 364,
+    "instance_id": "scikit-learn__scikit-learn-14053",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-14053:latest"
+  },
+  {
+    "idx": 365,
+    "instance_id": "scikit-learn__scikit-learn-14087",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-14087:latest"
+  },
+  {
+    "idx": 366,
+    "instance_id": "scikit-learn__scikit-learn-14141",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-14141:latest"
+  },
+  {
+    "idx": 367,
+    "instance_id": "scikit-learn__scikit-learn-14496",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-14496:latest"
+  },
+  {
+    "idx": 368,
+    "instance_id": "scikit-learn__scikit-learn-14629",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-14629:latest"
+  },
+  {
+    "idx": 369,
+    "instance_id": "scikit-learn__scikit-learn-14710",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-14710:latest"
+  },
+  {
+    "idx": 370,
+    "instance_id": "scikit-learn__scikit-learn-14894",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-14894:latest"
+  },
+  {
+    "idx": 371,
+    "instance_id": "scikit-learn__scikit-learn-14983",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-14983:latest"
+  },
+  {
+    "idx": 372,
+    "instance_id": "scikit-learn__scikit-learn-15100",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-15100:latest"
+  },
+  {
+    "idx": 373,
+    "instance_id": "scikit-learn__scikit-learn-25102",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-25102:latest"
+  },
+  {
+    "idx": 374,
+    "instance_id": "scikit-learn__scikit-learn-25232",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-25232:latest"
+  },
+  {
+    "idx": 375,
+    "instance_id": "scikit-learn__scikit-learn-25747",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-25747:latest"
+  },
+  {
+    "idx": 376,
+    "instance_id": "scikit-learn__scikit-learn-25931",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-25931:latest"
+  },
+  {
+    "idx": 377,
+    "instance_id": "scikit-learn__scikit-learn-25973",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-25973:latest"
+  },
+  {
+    "idx": 378,
+    "instance_id": "scikit-learn__scikit-learn-26194",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-26194:latest"
+  },
+  {
+    "idx": 379,
+    "instance_id": "scikit-learn__scikit-learn-26323",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-26323:latest"
+  },
+  {
+    "idx": 380,
+    "instance_id": "scikit-learn__scikit-learn-9288",
+    "image": "docker.io/swebench/sweb.eval.x86_64.scikit-learn_1776_scikit-learn-9288:latest"
+  },
+  {
+    "idx": 381,
+    "instance_id": "sphinx-doc__sphinx-10323",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-10323:latest"
+  },
+  {
+    "idx": 382,
+    "instance_id": "sphinx-doc__sphinx-10435",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-10435:latest"
+  },
+  {
+    "idx": 383,
+    "instance_id": "sphinx-doc__sphinx-10449",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-10449:latest"
+  },
+  {
+    "idx": 384,
+    "instance_id": "sphinx-doc__sphinx-10466",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-10466:latest"
+  },
+  {
+    "idx": 385,
+    "instance_id": "sphinx-doc__sphinx-10614",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-10614:latest"
+  },
+  {
+    "idx": 386,
+    "instance_id": "sphinx-doc__sphinx-10673",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-10673:latest"
+  },
+  {
+    "idx": 387,
+    "instance_id": "sphinx-doc__sphinx-11445",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-11445:latest"
+  },
+  {
+    "idx": 388,
+    "instance_id": "sphinx-doc__sphinx-11510",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-11510:latest"
+  },
+  {
+    "idx": 389,
+    "instance_id": "sphinx-doc__sphinx-7440",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7440:latest"
+  },
+  {
+    "idx": 390,
+    "instance_id": "sphinx-doc__sphinx-7454",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7454:latest"
+  },
+  {
+    "idx": 391,
+    "instance_id": "sphinx-doc__sphinx-7462",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7462:latest"
+  },
+  {
+    "idx": 392,
+    "instance_id": "sphinx-doc__sphinx-7590",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7590:latest"
+  },
+  {
+    "idx": 393,
+    "instance_id": "sphinx-doc__sphinx-7748",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7748:latest"
+  },
+  {
+    "idx": 394,
+    "instance_id": "sphinx-doc__sphinx-7757",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7757:latest"
+  },
+  {
+    "idx": 395,
+    "instance_id": "sphinx-doc__sphinx-7889",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7889:latest"
+  },
+  {
+    "idx": 396,
+    "instance_id": "sphinx-doc__sphinx-7910",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7910:latest"
+  },
+  {
+    "idx": 397,
+    "instance_id": "sphinx-doc__sphinx-7985",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-7985:latest"
+  },
+  {
+    "idx": 398,
+    "instance_id": "sphinx-doc__sphinx-8035",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-8035:latest"
+  },
+  {
+    "idx": 399,
+    "instance_id": "sphinx-doc__sphinx-8056",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-8056:latest"
+  },
+  {
+    "idx": 400,
+    "instance_id": "sphinx-doc__sphinx-8120",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-8120:latest"
+  },
+  {
+    "idx": 401,
+    "instance_id": "sphinx-doc__sphinx-8265",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-8265:latest"
+  },
+  {
+    "idx": 402,
+    "instance_id": "sphinx-doc__sphinx-8269",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-8269:latest"
+  },
+  {
+    "idx": 403,
+    "instance_id": "sphinx-doc__sphinx-8459",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-8459:latest"
+  },
+  {
+    "idx": 404,
+    "instance_id": "sphinx-doc__sphinx-8475",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-8475:latest"
+  },
+  {
+    "idx": 405,
+    "instance_id": "sphinx-doc__sphinx-8548",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-8548:latest"
+  },
+  {
+    "idx": 406,
+    "instance_id": "sphinx-doc__sphinx-8551",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-8551:latest"
+  },
+  {
+    "idx": 407,
+    "instance_id": "sphinx-doc__sphinx-8593",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-8593:latest"
+  },
+  {
+    "idx": 408,
+    "instance_id": "sphinx-doc__sphinx-8595",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-8595:latest"
+  },
+  {
+    "idx": 409,
+    "instance_id": "sphinx-doc__sphinx-8621",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-8621:latest"
+  },
+  {
+    "idx": 410,
+    "instance_id": "sphinx-doc__sphinx-8638",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-8638:latest"
+  },
+  {
+    "idx": 411,
+    "instance_id": "sphinx-doc__sphinx-8721",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-8721:latest"
+  },
+  {
+    "idx": 412,
+    "instance_id": "sphinx-doc__sphinx-9229",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-9229:latest"
+  },
+  {
+    "idx": 413,
+    "instance_id": "sphinx-doc__sphinx-9230",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-9230:latest"
+  },
+  {
+    "idx": 414,
+    "instance_id": "sphinx-doc__sphinx-9258",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-9258:latest"
+  },
+  {
+    "idx": 415,
+    "instance_id": "sphinx-doc__sphinx-9281",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-9281:latest"
+  },
+  {
+    "idx": 416,
+    "instance_id": "sphinx-doc__sphinx-9320",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-9320:latest"
+  },
+  {
+    "idx": 417,
+    "instance_id": "sphinx-doc__sphinx-9367",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-9367:latest"
+  },
+  {
+    "idx": 418,
+    "instance_id": "sphinx-doc__sphinx-9461",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-9461:latest"
+  },
+  {
+    "idx": 419,
+    "instance_id": "sphinx-doc__sphinx-9591",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-9591:latest"
+  },
+  {
+    "idx": 420,
+    "instance_id": "sphinx-doc__sphinx-9602",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-9602:latest"
+  },
+  {
+    "idx": 421,
+    "instance_id": "sphinx-doc__sphinx-9658",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-9658:latest"
+  },
+  {
+    "idx": 422,
+    "instance_id": "sphinx-doc__sphinx-9673",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-9673:latest"
+  },
+  {
+    "idx": 423,
+    "instance_id": "sphinx-doc__sphinx-9698",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-9698:latest"
+  },
+  {
+    "idx": 424,
+    "instance_id": "sphinx-doc__sphinx-9711",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sphinx-doc_1776_sphinx-9711:latest"
+  },
+  {
+    "idx": 425,
+    "instance_id": "sympy__sympy-11618",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-11618:latest"
+  },
+  {
+    "idx": 426,
+    "instance_id": "sympy__sympy-12096",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-12096:latest"
+  },
+  {
+    "idx": 427,
+    "instance_id": "sympy__sympy-12419",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-12419:latest"
+  },
+  {
+    "idx": 428,
+    "instance_id": "sympy__sympy-12481",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-12481:latest"
+  },
+  {
+    "idx": 429,
+    "instance_id": "sympy__sympy-12489",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-12489:latest"
+  },
+  {
+    "idx": 430,
+    "instance_id": "sympy__sympy-13031",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-13031:latest"
+  },
+  {
+    "idx": 431,
+    "instance_id": "sympy__sympy-13091",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-13091:latest"
+  },
+  {
+    "idx": 432,
+    "instance_id": "sympy__sympy-13372",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-13372:latest"
+  },
+  {
+    "idx": 433,
+    "instance_id": "sympy__sympy-13480",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-13480:latest"
+  },
+  {
+    "idx": 434,
+    "instance_id": "sympy__sympy-13551",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-13551:latest"
+  },
+  {
+    "idx": 435,
+    "instance_id": "sympy__sympy-13615",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-13615:latest"
+  },
+  {
+    "idx": 436,
+    "instance_id": "sympy__sympy-13647",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-13647:latest"
+  },
+  {
+    "idx": 437,
+    "instance_id": "sympy__sympy-13757",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-13757:latest"
+  },
+  {
+    "idx": 438,
+    "instance_id": "sympy__sympy-13798",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-13798:latest"
+  },
+  {
+    "idx": 439,
+    "instance_id": "sympy__sympy-13852",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-13852:latest"
+  },
+  {
+    "idx": 440,
+    "instance_id": "sympy__sympy-13877",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-13877:latest"
+  },
+  {
+    "idx": 441,
+    "instance_id": "sympy__sympy-13878",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-13878:latest"
+  },
+  {
+    "idx": 442,
+    "instance_id": "sympy__sympy-13974",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-13974:latest"
+  },
+  {
+    "idx": 443,
+    "instance_id": "sympy__sympy-14248",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-14248:latest"
+  },
+  {
+    "idx": 444,
+    "instance_id": "sympy__sympy-14531",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-14531:latest"
+  },
+  {
+    "idx": 445,
+    "instance_id": "sympy__sympy-14711",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-14711:latest"
+  },
+  {
+    "idx": 446,
+    "instance_id": "sympy__sympy-14976",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-14976:latest"
+  },
+  {
+    "idx": 447,
+    "instance_id": "sympy__sympy-15017",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-15017:latest"
+  },
+  {
+    "idx": 448,
+    "instance_id": "sympy__sympy-15345",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-15345:latest"
+  },
+  {
+    "idx": 449,
+    "instance_id": "sympy__sympy-15349",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-15349:latest"
+  },
+  {
+    "idx": 450,
+    "instance_id": "sympy__sympy-15599",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-15599:latest"
+  },
+  {
+    "idx": 451,
+    "instance_id": "sympy__sympy-15809",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-15809:latest"
+  },
+  {
+    "idx": 452,
+    "instance_id": "sympy__sympy-15875",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-15875:latest"
+  },
+  {
+    "idx": 453,
+    "instance_id": "sympy__sympy-15976",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-15976:latest"
+  },
+  {
+    "idx": 454,
+    "instance_id": "sympy__sympy-16450",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-16450:latest"
+  },
+  {
+    "idx": 455,
+    "instance_id": "sympy__sympy-16597",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-16597:latest"
+  },
+  {
+    "idx": 456,
+    "instance_id": "sympy__sympy-16766",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-16766:latest"
+  },
+  {
+    "idx": 457,
+    "instance_id": "sympy__sympy-16792",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-16792:latest"
+  },
+  {
+    "idx": 458,
+    "instance_id": "sympy__sympy-16886",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-16886:latest"
+  },
+  {
+    "idx": 459,
+    "instance_id": "sympy__sympy-17139",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-17139:latest"
+  },
+  {
+    "idx": 460,
+    "instance_id": "sympy__sympy-17318",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-17318:latest"
+  },
+  {
+    "idx": 461,
+    "instance_id": "sympy__sympy-17630",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-17630:latest"
+  },
+  {
+    "idx": 462,
+    "instance_id": "sympy__sympy-17655",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-17655:latest"
+  },
+  {
+    "idx": 463,
+    "instance_id": "sympy__sympy-18189",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-18189:latest"
+  },
+  {
+    "idx": 464,
+    "instance_id": "sympy__sympy-18199",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-18199:latest"
+  },
+  {
+    "idx": 465,
+    "instance_id": "sympy__sympy-18211",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-18211:latest"
+  },
+  {
+    "idx": 466,
+    "instance_id": "sympy__sympy-18698",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-18698:latest"
+  },
+  {
+    "idx": 467,
+    "instance_id": "sympy__sympy-18763",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-18763:latest"
+  },
+  {
+    "idx": 468,
+    "instance_id": "sympy__sympy-19040",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-19040:latest"
+  },
+  {
+    "idx": 469,
+    "instance_id": "sympy__sympy-19346",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-19346:latest"
+  },
+  {
+    "idx": 470,
+    "instance_id": "sympy__sympy-19495",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-19495:latest"
+  },
+  {
+    "idx": 471,
+    "instance_id": "sympy__sympy-19637",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-19637:latest"
+  },
+  {
+    "idx": 472,
+    "instance_id": "sympy__sympy-19783",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-19783:latest"
+  },
+  {
+    "idx": 473,
+    "instance_id": "sympy__sympy-19954",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-19954:latest"
+  },
+  {
+    "idx": 474,
+    "instance_id": "sympy__sympy-20154",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-20154:latest"
+  },
+  {
+    "idx": 475,
+    "instance_id": "sympy__sympy-20428",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-20428:latest"
+  },
+  {
+    "idx": 476,
+    "instance_id": "sympy__sympy-20438",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-20438:latest"
+  },
+  {
+    "idx": 477,
+    "instance_id": "sympy__sympy-20590",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-20590:latest"
+  },
+  {
+    "idx": 478,
+    "instance_id": "sympy__sympy-20801",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-20801:latest"
+  },
+  {
+    "idx": 479,
+    "instance_id": "sympy__sympy-20916",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-20916:latest"
+  },
+  {
+    "idx": 480,
+    "instance_id": "sympy__sympy-21379",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-21379:latest"
+  },
+  {
+    "idx": 481,
+    "instance_id": "sympy__sympy-21596",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-21596:latest"
+  },
+  {
+    "idx": 482,
+    "instance_id": "sympy__sympy-21612",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-21612:latest"
+  },
+  {
+    "idx": 483,
+    "instance_id": "sympy__sympy-21847",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-21847:latest"
+  },
+  {
+    "idx": 484,
+    "instance_id": "sympy__sympy-21930",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-21930:latest"
+  },
+  {
+    "idx": 485,
+    "instance_id": "sympy__sympy-22080",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-22080:latest"
+  },
+  {
+    "idx": 486,
+    "instance_id": "sympy__sympy-22456",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-22456:latest"
+  },
+  {
+    "idx": 487,
+    "instance_id": "sympy__sympy-22714",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-22714:latest"
+  },
+  {
+    "idx": 488,
+    "instance_id": "sympy__sympy-22914",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-22914:latest"
+  },
+  {
+    "idx": 489,
+    "instance_id": "sympy__sympy-23262",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-23262:latest"
+  },
+  {
+    "idx": 490,
+    "instance_id": "sympy__sympy-23413",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-23413:latest"
+  },
+  {
+    "idx": 491,
+    "instance_id": "sympy__sympy-23534",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-23534:latest"
+  },
+  {
+    "idx": 492,
+    "instance_id": "sympy__sympy-23824",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-23824:latest"
+  },
+  {
+    "idx": 493,
+    "instance_id": "sympy__sympy-23950",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-23950:latest"
+  },
+  {
+    "idx": 494,
+    "instance_id": "sympy__sympy-24066",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-24066:latest"
+  },
+  {
+    "idx": 495,
+    "instance_id": "sympy__sympy-24213",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-24213:latest"
+  },
+  {
+    "idx": 496,
+    "instance_id": "sympy__sympy-24443",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-24443:latest"
+  },
+  {
+    "idx": 497,
+    "instance_id": "sympy__sympy-24539",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-24539:latest"
+  },
+  {
+    "idx": 498,
+    "instance_id": "sympy__sympy-24562",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-24562:latest"
+  },
+  {
+    "idx": 499,
+    "instance_id": "sympy__sympy-24661",
+    "image": "docker.io/swebench/sweb.eval.x86_64.sympy_1776_sympy-24661:latest"
+  }
+]

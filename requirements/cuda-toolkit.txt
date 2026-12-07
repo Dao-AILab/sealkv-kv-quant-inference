@@ -1,0 +1,10 @@
+# CUDA 12.8 toolkit pieces used by scripts/install_cuda.sh (Linux x86_64). Source: NVIDIA's redistributable
+# archives, https://developer.download.nvidia.com/compute/cuda/redist/, release label 12.8.1 (manifest
+# redistrib_12.8.1.json). Columns: component, version, archive path relative to that URL, SHA-256 of the archive.
+# nvcc 12.8.93 is the compiler the kernels are built with; cudart 12.8.90 is the runtime that
+# torch 2.9.1+cu128 installs; CCCL 12.8.90 (CCCL 2.7.0) provides the cub, thrust and libcu++ headers.
+cuda_nvcc          12.8.93  cuda_nvcc/linux-x86_64/cuda_nvcc-linux-x86_64-12.8.93-archive.tar.xz                    9961b3484b6b71314063709a4f9529654f96782ad39e72bf1e00f070db8210d3
+cuda_cudart        12.8.90  cuda_cudart/linux-x86_64/cuda_cudart-linux-x86_64-12.8.90-archive.tar.xz                8d566b5fe745c46842dc16945cf36686227536decd2302c372be86da37faca68
+cuda_cccl          12.8.90  cuda_cccl/linux-x86_64/cuda_cccl-linux-x86_64-12.8.90-archive.tar.xz                    0740e9e01e4f15e17c5ab8d68bba4f8ec0eb6b84edccba4ac45112d2d2174e4b
+# optional (install_cuda.sh --with-sanitizer): NVIDIA compute-sanitizer for scripts/run_sanitizer.sh
+cuda_sanitizer_api 12.8.93  cuda_sanitizer_api/linux-x86_64/cuda_sanitizer_api-linux-x86_64-12.8.93-archive.tar.xz  ae3574f052c0e06c95305962668eb1fe6ab571dfbb58b305fdb14d523bb1b240
