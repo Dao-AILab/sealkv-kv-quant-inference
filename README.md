@@ -2,6 +2,11 @@
 
 **With Computed Permutation Trellis Coding (CPTC), SealKV brings 3.5x KV cache cut and lossless performance not only on GPUs but also upcoming Trainium4 🔥🔥**
 
+![SealKV serving 16 concurrent requests where BF16 fits 4](assets/serving_demo.gif)
+
+*Qwen3-8B with 64K-token prompts on one H100, replayed at recorded speed. BF16 fits 4 requests; SealKV K4V4
+fits 16 and generates 2.9x the tokens in the same 20 seconds. [Full-resolution video](assets/serving_demo.mp4).*
+
 SealKV compresses the key-value (KV) cache of decoder LLMs to 2-4 bits per value without any calibration, and
 makes decoding faster, not just smaller. It ships fused CUDA attention kernels that read the compressed cache
 directly and a vLLM 0.16 plugin, so you can serve a model with it end to end.
