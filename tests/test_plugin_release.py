@@ -25,7 +25,7 @@ import os
 import pytest
 import torch
 
-pytestmark = pytest.mark.vllm
+pytestmark = [pytest.mark.vllm, pytest.mark.radeon]
 
 from sealkv_vllm import backend as B                       # noqa: E402
 from sealkv_vllm.backend import SealKVPool, HEAD_TOK, TAIL_TOK, BLOCK, AHEAD  # noqa: E402

@@ -19,6 +19,7 @@ from __future__ import annotations
 import os
 
 import torch
+from sealkv.kernels import native_hip
 import torch.nn.functional as F
 
 from vllm.v1.attention.backends.triton_attn import (
@@ -68,7 +69,7 @@ else:
 # Prefill: FA3 prompt attention, and a whole-layer seal that runs on the bit-exact CUDA
 # encoders (sealkv.kernels.encoders). The switches exist for A/B timing. The fast seal writes
 # the same stores as the chunked seal.
-PREFILL_ATTN = os.environ.get("SEALKV_PREFILL_ATTN", "fa3")      # "fa3" | "sdpa" | "fi_trtllm" | "fi_ragged" (B300)
+PREFILL_ATTN = os.environ.get("SEALKV_PREFILL_ATTN", "sdpa" if torch.version.hip else "fa3")      # "fa3" | "sdpa" | "fi_trtllm" | "fi_ragged" (B300)
 FAST_SEAL = _env.flag("SEALKV_FAST_SEAL", True)
 FAST_SEAL2 = _env.flag("SEALKV_FAST_SEAL2", True)     # 2-bit sides via the CUDA 2-bit encoder
 DECROW_BATCH = _env.flag("SEALKV_DECROW_BATCH", True)   # prefill-step decode rows: one call per run
@@ -320,6 +321,8 @@ class SealKVPool:
             self.b["errs"] = [[] for _ in range(nL)]   # per layer (shadow-log cadence)
         # fp32 K/V token residuals of one seal step (seal_kernels.seal_mean -> Viterbi)
         self.b["res"] = torch.empty(2 * nL * N * nkh * D, dtype=torch.float32, device=dev)
+        if native_hip.enabled():
+            self.b["native_std"] = torch.zeros(2 * nL * N * nkh, dtype=torch.float32, device=dev)
         self.layers = [SealKVStore(self, li) for li in range(nL)]
         self.cfg = None
         # engine identity (see SealKVImpl._ensure). self.N, not the local N, which has been
@@ -418,6 +421,12 @@ class SealKVPool:
             nb = s_full // BLOCK
             xk_rows = kr[:, HEAD_TOK:HEAD_TOK + s_full]              # [nkh, s_full, D] views (row stride D)
             xv_rows = vr[:, HEAD_TOK:HEAD_TOK + s_full]
+            if native_hip.enabled() and enc.CTX == enc.CTX2 == 64 and FAST_SEAL2:
+                native_hip.prefill(xk_rows, xv_rows, cb, b["mid_kc"][li,j], b["mid_ks"][li,j],
+                                   b["mid_vc"][li,j], b["mid_vs"][li,j], b["mid_mean"][li,j])
+                b["L"][j] = L
+                b["s"][j] = s_target
+                return
             if KBITS == 4 and VBITS == 4:
                 (uk, kmus), (uv, vmus) = self._seal44(enc, li, j, xk_rows, xv_rows, cb, s_full)
             else:
@@ -530,6 +539,9 @@ class SealKVPool:
         length on the device, so the call has a fixed shape and can be captured in a graph."""
         nL, nkh, D, b = self.nL, self.nkh, self.D, self.b
         res = b["res"][: 2 * nL * N * nkh * D].view(2, nL, N, nkh, D)
+        if native_hip.enabled():
+            native_hip.seal_step(b, res, slots, N, cb)
+            return
         # One Triton launch: block means and records for K and V, plus the residuals.
         seal_kernels.seal_mean(b["ring_k"], b["ring_v"], b["L"], b["mid_mean"], res, slots, N)
         mrows = self._rows(slots, self.SM, seal_kernels.seal_rows(b["L"], slots, N, self.SM))
@@ -687,6 +699,10 @@ class SealKVImpl(TritonAttentionImpl):
             pool = None
             torch.cuda.empty_cache()
         if pool is None:
+            if torch.version.hip:
+                arch = torch.cuda.get_device_properties(dev).gcnArchName.split(":")[0]
+                if arch != "gfx1201":
+                    raise RuntimeError(f"SealKV Radeon serving requires gfx1201, found {arch}")
             pool = SealKVPool(self._nL, self._maxN, self._maxL, nkh, D, Hq, dev,
                               shadow=bool(os.environ.get("SEALKV_SHADOW")))
             _POOL[str(dev)] = pool
@@ -696,8 +712,14 @@ class SealKVImpl(TritonAttentionImpl):
             # inside a CUDA-graph capture, the cached table would belong to that capture's
             # memory pool and break later graph replays.
             _enc0 = _encoders()
-            _enc0.codebook(cb0)
-            _enc0.codebook2(cb0)
+            if native_hip.enabled():
+                with torch.cuda.device(dev):
+                    native_hip.module()
+            if not native_hip.enabled() or _enc0.CTX != 64 or _enc0.CTX2 != 64:
+                if KBITS == 4 or not torch.version.hip:
+                    _enc0.codebook(cb0)
+                if VBITS == 2 or not torch.version.hip:
+                    _enc0.codebook2(cb0)
             # slot LUT sized by the engine's block count (known after profiling); the
             # finish hook returns slots when vLLM retires a request
             nblk = None
@@ -749,6 +771,8 @@ class SealKVImpl(TritonAttentionImpl):
         the real (zero) buffers, full-length seq_lens (~30 ms, before graph capture).
         The balanced schedule spreads every shape over all SMs, so the config only
         sets warps/SM and stage depth; (32,2,12) is expected to win nearly everywhere."""
+        if torch.version.hip:
+            return _K.DEFAULT_CFG  # Radeon uses a fixed split-sequence Triton kernel.
         key = (st.N, st.SMexp, st.nkh, st.D, st.Hq)
         if key in _TUNED:
             return _TUNED[key]      # all 36 layers share one shape
@@ -833,12 +857,16 @@ class SealKVImpl(TritonAttentionImpl):
                 _fi_prompt(q[s0:s1], k[s0:s1], v[s0:s1], float(self.scale), out=out[s0:s1])
             else:
                 qi = q[s0:s1].permute(1, 0, 2).unsqueeze(0)
-                with torch.nn.attention.sdpa_kernel(
+                if torch.version.hip:
+                    o = F.scaled_dot_product_attention(qi, ki, vi, is_causal=True,
+                                                       scale=float(self.scale), enable_gqa=G > 1)
+                else:
+                    with torch.nn.attention.sdpa_kernel(
                         [torch.nn.attention.SDPBackend.FLASH_ATTENTION,
                          torch.nn.attention.SDPBackend.EFFICIENT_ATTENTION]):
-                    o = F.scaled_dot_product_attention(
-                        qi, ki.repeat_interleave(G, 1), vi.repeat_interleave(G, 1),
-                        is_causal=True, scale=float(self.scale))
+                        o = F.scaled_dot_product_attention(
+                            qi, ki.repeat_interleave(G, 1), vi.repeat_interleave(G, 1),
+                            is_causal=True, scale=float(self.scale))
                 out[s0:s1] = o[0].permute(1, 0, 2).to(out.dtype)
             # the stores hold the ROTATED K/V
             kr = rotate_bf16(ki[0])                           # [nkh, L, D] (strided view)

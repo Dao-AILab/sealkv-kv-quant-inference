@@ -88,6 +88,25 @@ def _patch_spec_manager_map():
     st.spec_manager_map[SealKVFullAttentionSpec] = st.FullAttentionManager
 
 
+def _patch_rocm_selector():
+    if not torch.version.hip:
+        return
+    from vllm.platforms.rocm import RocmPlatform
+    from vllm.v1.attention.backends.registry import AttentionBackendEnum
+
+    original = RocmPlatform.get_attn_backend_cls.__func__
+
+    @classmethod
+    def select(cls, selected_backend, attn_selector_config):
+        if (selected_backend == AttentionBackendEnum.CUSTOM
+                and attn_selector_config.kv_cache_dtype == DTYPE_STR
+                and not attn_selector_config.use_mla and not attn_selector_config.use_sparse):
+            return selected_backend.get_path()
+        return original(cls, selected_backend, attn_selector_config)
+
+    RocmPlatform.get_attn_backend_cls = select
+
+
 def _register_backend():
     from vllm.v1.attention.backends.registry import AttentionBackendEnum, register_backend
     register_backend(AttentionBackendEnum.CUSTOM,
@@ -104,6 +123,7 @@ def apply_sealkv_patches():
     _patch_get_kv_cache_spec()
     _patch_spec_manager_map()
     _register_backend()
+    _patch_rocm_selector()
     _PATCHED = True
     import vllm.logger as _l
     _l.init_logger(__name__).info("sealkv patches applied.")

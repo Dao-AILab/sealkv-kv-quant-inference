@@ -10,11 +10,13 @@ readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 authors = [{ name = "Lijie Yang" }, { name = "Tri Dao" }, { name = "Ravi Netravali" }, { name = "Rajarshi Saha" }, { name = "Muhammed Fatih Balın" }]
-requires-python = ">=3.12,<3.13"
-# CUDA kernels are JIT-compiled at first use (sm_90a, nvcc 12.8); nothing is compiled at install time.
+requires-python = ">=3.12,<3.14"
+# Native encoders and attention kernels are built at first use for CUDA or ROCm.
 dependencies = [
-  "torch==2.9.1",
-  "triton==3.5.1",
+  "torch==2.9.1; python_version == '3.12'",
+  "torch==2.14.0; python_version == '3.13'",
+  "triton==3.5.1; python_version == '3.12'",
+  "triton==3.8.0; python_version == '3.13'",
   "numpy==2.2.6",
   "ninja",
 ]
@@ -34,7 +36,7 @@ where = ["."]
 include = ["sealkv*", "sealkv_vllm*", "sealkv_hf*"]
 
 [tool.setuptools.package-data]
-sealkv = ["csrc/*.cu", "csrc/*.cuh", "csrc/*.h", "data/*.bin"]
+sealkv = ["csrc/*.cu", "csrc/*.cuh", "csrc/*.h", "csrc/rocm/*.hip", "csrc/rocm/*.h", "csrc/rocm/*.cpp", "data/*.bin"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
