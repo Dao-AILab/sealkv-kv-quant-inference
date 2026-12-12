@@ -1,10 +1,6 @@
 # Qwen3-8B on Radeon AI PRO R9700
 
-The original throughput sweep used commit `02b1054`, before the grouped attention numerical fix.
-On one gfx1201 card at 64K context, native HIP K4V4, K4V2 and K2V2 reached **1.62×, 2.09× and 2.47×**
-the BF16 peak decode throughput using the repository's `sweep_512.py` `tokps` metric. BF16 held one
-request at that length. The compressed caches held two, three and five. At batch one the variation
-across repeats covered parity with BF16 for all three widths.
+At 64K, native HIP K4V4, K4V2 and K2V2 reached **1.60×, 2.20×, 2.93×** the BF16 decode throughput on R9700 at batches 2, 3 and 5. The BF16 baseline used batch 1.
 
 ## Grouped attention regression
 
@@ -28,7 +24,8 @@ python -m pytest -q tests/test_native_hip.py -k grouped_block_means_and_tail
 Qwen3-8B on R9700 scored the same 4,094 token predictions used in the original measurement. Each of two
 4,096-token chunks received a 2,048-token prefill followed by teacher-forced decode in eager vLLM at
 batch two. All runs use the same saved BF16 log-probabilities (PPL 10.34185). Lower PPL indicates a
-higher likelihood for the observed tokens. The reference column uses the existing Radeon attention backend.
+higher likelihood for the observed tokens. A fresh BF16 control gave zero mean KL against the saved reference.
+Rerunning the reference Radeon backend reproduced the three reference PPL values shown below.
 
 | KV | Radeon reference PPL | Original HIP PPL (`02b1054`) | Corrected HIP PPL (`2e97194`) | Corrected top-1 agreement with BF16 |
 |---|---:|---:|---:|---:|
@@ -37,9 +34,45 @@ higher likelihood for the observed tokens. The reference column uses the existin
 | K2V2 | 10.52465 | 10.51563 | 10.53087 | 95.68% |
 
 For K4V4 the gap to the reference backend fell from +0.02854 to +0.00267 on these chunks.
+[PPL, mean KL and top-1 results](serving/results/radeon-r9700-wikitext2.csv) ·
 [Reproduce the quality comparison](../scripts/rocm/README.md#quality-graph-and-pool-checks)
 
-## Measured throughput at 02b1054
+## Decode throughput after the correction
+
+The rerun covers batch one and the batch sizes with the highest published decode throughput at `02b1054`.
+For each context all four configurations used the same physical R9700. Each point completed three
+alternating 104/616-token pairs with full output counts and zero scheduler preemptions. Throughput is
+`512 × batch / (median(t616) − median(t104))`. The original batch sweep appears below.
+
+| KV | 16K B1 tok/s | 16K tok/s (batch) | vs BF16 B6 | 64K B1 tok/s | 64K tok/s (batch) | vs BF16 B1 |
+|---|---:|---:|---:|---:|---:|---:|
+| BF16 | 30.17 | 119.72 (6) | 1.00× | 23.11 | 23.11 (1) | 1.00× |
+| K4V4 | 28.15 | 227.63 (19) | 1.90× | 23.36 | 36.96 (2) | 1.60× |
+| K4V2 | 28.27 | 264.73 (24) | 2.21× | 24.65 | 50.83 (3) | 2.20× |
+| K2V2 | 28.42 | 280.66 (34) | 2.34× | 24.20 | 67.79 (5) | 2.93× |
+
+At batch one the three compressed caches reached 0.93–0.94× BF16 at 16K and 1.01–1.07× at 64K.
+At 64K all three single-request ranges overlapped the BF16 range across the three paired repeats.
+[Per-repetition wall times, including 64-output end-to-end runs](serving/results/radeon-r9700-grouped-fix.csv)
+
+Taking the median of the three within-pair differences gives 64K ratios of 1.62×, 2.15×, 2.86× for K4V4, K4V2 and K2V2. Each compressed configuration at its published peak batch exceeded every BF16 repeat.
+
+To rerun a row, use the model and ROCm environment below. This example measures 64K K4V4 at batch
+two. Set `--n` to one for the corresponding single-request run. Use `--kbits 4 --vbits 2` or
+`--kbits 2 --vbits 2` for the other widths. For BF16 use `--no-plugin` and omit both bit flags.
+At 64K the BF16 measurement also used `--bf16-cache-blocks 4201`. At 16K use `--prompt-tokens 15768`
+and omit `--yarn-factor`.
+
+```bash
+unset SEALKV_KBITS SEALKV_VBITS
+export VLLM_ALLOW_LONG_MAX_MODEL_LEN=1 PYTORCH_ALLOC_CONF=expandable_segments:True
+export SEALKV_RADEON_BACKEND=hip SEALKV_ENC_CTX=64 SEALKV_ENC2_CTX=64 SEALKV_POOL_BYTES_PER_TOK=1
+export VLLM_ENABLE_V1_MULTIPROCESSING=0 HF_HUB_OFFLINE=1 OMP_NUM_THREADS=4
+python -m efficiency.serving.sweep_512 --model "$MODEL" --gpu-util .99 --audit-residency \
+  --prompt-tokens 64920 --yarn-factor 4 --plugin --kbits 4 --vbits 4 --n 2 --reps 3
+```
+
+## Original throughput sweep at 02b1054
 
 Each row is relative to BF16 on the same physical card and at the same context length. The peak is the
 highest observed across the confirmed batches. The last column includes prefill and 64 generated tokens,
