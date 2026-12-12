@@ -15,10 +15,11 @@ PY
 base_packages=$(python -c 'import site; print(site.getsitepackages()[0])')
 python -m venv --system-site-packages "$run/env"
 py="$run/env/bin/python"
+export PATH="$run/env/bin:$PATH"
 site_dir=$("$py" -c 'import site; print(site.getsitepackages()[0])')
 printf '%s\n' "$base_packages" > "$site_dir/foundation.pth"
 printf '%s\n' /opt/rocm/share/amd_smi > "$site_dir/amd_smi.pth"
-"$py" -m pip install --no-deps -r scripts/rocm/requirements-foundation.txt
+"$py" -m pip install -r scripts/rocm/requirements-foundation.txt
 "$py" -m pip install --no-deps --target "$run/extra" numpy==2.2.6 llvmlite==0.44.0 numba==0.61.2
 src="$run/vllm"
 commit=89a77b10846fd96273cce78d86d2556ea582d26e

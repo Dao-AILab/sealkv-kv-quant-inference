@@ -13,6 +13,10 @@ The setup script checks the installed framework and GPU, builds four vLLM 0.16.0
 ABI, installs SealKV, and warms the kernels. It fetches a pinned vLLM checkout and Python dependencies. If supplying
 the Triton kernel sources locally, set `TRITON_KERNELS_SRC_DIR` to the `python/triton_kernels/triton_kernels` directory.
 
+The Python 3.13 wheel accepts the installed Torch and Triton versions. The ROCm setup pins the tested
+pair in `scripts/rocm/requirements-foundation.txt` alongside the direct requirements for building vLLM,
+running Qwen and serving the OpenAI-compatible API in this foundation. Pip resolves their dependencies.
+
 ```bash
 export HIP_VISIBLE_DEVICES=0  # choose an available gfx1201 device
 export RUN_DIR="$(mktemp -d)"

@@ -14,9 +14,9 @@ requires-python = ">=3.12,<3.14"
 # Native encoders and attention kernels are built at first use for CUDA or ROCm.
 dependencies = [
   "torch==2.9.1; python_version == '3.12'",
-  "torch==2.14.0; python_version == '3.13'",
+  "torch; python_version == '3.13'",
   "triton==3.5.1; python_version == '3.12'",
-  "triton==3.8.0; python_version == '3.13'",
+  "triton; python_version == '3.13'",
   "numpy==2.2.6",
   "ninja",
 ]
