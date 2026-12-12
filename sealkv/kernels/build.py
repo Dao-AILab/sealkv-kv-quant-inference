@@ -5,9 +5,10 @@ Usage::
 
     python -m sealkv.kernels.build [--all | --only k4v4,k4v2,k2v2] [--default-config-only]
 
+On Radeon, the decoder targets warm the selected Radeon specializations for a real packed frame.
 ``--all`` (also the default) builds every kernel: ``k4v4``, ``k4v2``, ``k2v2`` and the prefill
 ``encoders``. ``--only`` restricts the build to a comma-separated subset of those names.
-``--default-config-only`` builds one template instantiation instead of fifteen, for a much shorter
+On CUDA, ``--default-config-only`` builds one template instantiation instead of fifteen, for a much shorter
 build while iterating; pair it with ``SEALKV_CFG=32,2,12`` wherever the plugin then runs.
 """
 from __future__ import annotations
@@ -16,6 +17,8 @@ import argparse
 import importlib
 import os
 import time
+
+import torch
 
 _ALL = ("k4v4", "k4v2", "k2v2", "encoders")
 _DEFS_ENV = {"k4v4": "SEALKV_K4V4_DEFS", "k4v2": "SEALKV_K4V2_DEFS", "k2v2": "SEALKV_K2V2_DEFS"}
@@ -55,12 +58,26 @@ def main(argv=None) -> int:
         if kernel == "encoders":
             mod = importlib.import_module("sealkv.kernels.encoders")
             t0 = time.monotonic()
-            mod.module()
+            from . import native_hip
+            if native_hip.enabled() and mod.CTX == mod.CTX2 == 64:
+                native_hip.module()
+            else:
+                mod.module()
+                mod.module2()
             dt = time.monotonic() - t0
             print(f"sealkv.kernels.build: encoders built in {dt:.1f} s")
             continue
         mod = importlib.import_module(f"sealkv.kernels.{kernel}")
         t0 = time.monotonic()
+        if torch.version.hip:
+            bench = importlib.import_module(f"sealkv.bench.{kernel}")
+            from sealkv.codebook import load_codebook
+            inputs = bench.make_args(1, 416)
+            mod.sealkv_decode(**inputs, codebook=load_codebook().to("cuda"))
+            torch.cuda.synchronize()
+            from .native_hip import backend
+            print(f"sealkv.kernels.build: warmed {kernel} Radeon {backend()} decoder")
+            continue
         built = mod.module()
         dt = time.monotonic() - t0
         so_path = getattr(built, "__file__", None)

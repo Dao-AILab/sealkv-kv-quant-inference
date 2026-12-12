@@ -13,13 +13,15 @@
 
 namespace {
 
+#include "encoder_intrinsics.h"
+
 constexpr int T = 128, SR = 64, NENT = 129;
 constexpr int ENT = SR * 2;                                   // bytes per history entry
 constexpr int WARP_SMEM = NENT * ENT + T * 2 + T;             // history + W row + state record: 16896 B
 
 __device__ __forceinline__ int tpos(int s) { return (s & 3) * 16 + (s >> 2); }
 __device__ __forceinline__ __half2 u2h(uint32_t v) { __half2 r; *reinterpret_cast<uint32_t*>(&r) = v; return r; }
-__device__ __forceinline__ __half2 hmin3(__half2 a, __half2 b, __half2 c) { return __hmin2(__hmin2(a, b), c); }
+__device__ __forceinline__ __half2 hmin3(__half2 a, __half2 b, __half2 c) { return row_min2(row_min2(a, b), c); }
 
 // forward step: Ain / Aout = history entries (bytes), W broadcast value, lane codebook words
 __device__ __forceinline__ void fstep(const unsigned char* __restrict__ Ain, unsigned char* __restrict__ Aout,
@@ -37,7 +39,7 @@ __device__ __forceinline__ void fstep(const unsigned char* __restrict__ Ain, uns
     }
     const __half2 m1 = hmin3(c[0], c[1], c[2]), m2 = hmin3(c[3], c[4], c[5]), m3 = hmin3(c[6], c[7], c[8]);
     const __half2 m4 = hmin3(c[9], c[10], c[11]), m5 = hmin3(c[12], c[13], c[14]);
-    const __half2 m = __hmin2(hmin3(m1, m2, m3), hmin3(m4, m5, c[15]));
+    const __half2 m = row_min2(hmin3(m1, m2, m3), hmin3(m4, m5, c[15]));
     *reinterpret_cast<__half2*>(Aout + wpos4) = m;
 }
 
@@ -48,7 +50,7 @@ __device__ __forceinline__ int bstep(const unsigned char* __restrict__ Abefore, 
     const __half d = __hsub(w, cbT[state * 16 + p]);
     const __half cost = __hfma(d, d, a);
     const uint32_t cand = (static_cast<uint32_t>(__half_as_ushort(cost)) << 16) | static_cast<uint32_t>(p);
-    return 64 * static_cast<int>(__reduce_min_sync(0xFFFFFFFFu, cand) & 15u) + state;
+    return 64 * static_cast<int>(__reduce_min_sync(ROW_MASK, cand) & 15u) + state;
 }
 
 // Backtrace step (same numerics as bstep): state (warp-uniform, the state after this step) -> the state before it.
@@ -61,7 +63,7 @@ __device__ __forceinline__ int bstep2(const unsigned char* __restrict__ Aent, __
     const __half d = __hsub(w, c);
     const __half cost = __hfma(d, d, a);
     const uint32_t cand = __byte_perm(p, static_cast<uint32_t>(__half_as_ushort(cost)), 0x5410);
-    const uint32_t r = __reduce_min_sync(0xFFFFFFFFu, cand);
+    const uint32_t r = __reduce_min_sync(ROW_MASK, cand);
     return static_cast<int>(((r & 15u) << 2) | static_cast<uint32_t>(state >> 4));
 }
 
@@ -76,7 +78,7 @@ __device__ __forceinline__ uint32_t bstep3(const unsigned char* __restrict__ Akp
     const __half2 d = __hsub2(__half2half2(w), __half2half2(c));
     const __half2 cost = __hfma2(d, d, __half2half2(a));
     const uint32_t cand = __byte_perm(p, *reinterpret_cast<const uint32_t*>(&cost), 0x5410);
-    return __reduce_min_sync(0xFFFFFFFFu, cand);
+    return __reduce_min_sync(ROW_MASK, cand);
 }
 __device__ __forceinline__ int st_of(uint32_t r, int hp) { return static_cast<int>(((r & 15u) << 2) | static_cast<uint32_t>(hp)); }
 
@@ -129,11 +131,11 @@ viterbi_kernel(const __half* __restrict__ W, const float* __restrict__ X, const 
             const float sd = STD[grow];
             const float sf = 2.0f / sd;
             const float4 v = reinterpret_cast<const float4*>(X + static_cast<size_t>(grow) * T)[lane];
-            __half2 lo = __halves2half2(__float2half_rn(v.x * sf), __float2half_rn(v.y * sf));
-            __half2 hi = __halves2half2(__float2half_rn(v.z * sf), __float2half_rn(v.w * sf));
+            __half2 lo = __halves2half2(row_scale_half(v.x, sf), row_scale_half(v.y, sf));
+            __half2 hi = __halves2half2(row_scale_half(v.z, sf), row_scale_half(v.w, sf));
             uint2 pk; pk.x = *reinterpret_cast<uint32_t*>(&lo); pk.y = *reinterpret_cast<uint32_t*>(&hi);
             reinterpret_cast<uint2*>(Wr)[lane] = pk;
-            if (lane == 0) scale_out[static_cast<size_t>(row / rin) * rout + (row % rin)] = __float2bfloat16_rn(sd / 2.0f);
+            if (lane == 0) scale_out[static_cast<size_t>(row / rin) * rout + (row % rin)] = row_bf16(sd / 2.0f);
         } else {
             reinterpret_cast<uint2*>(Wr)[lane] = reinterpret_cast<const uint2*>(W + static_cast<size_t>(grow) * T)[lane];
         }
@@ -162,7 +164,7 @@ viterbi_kernel(const __half* __restrict__ W, const float* __restrict__ X, const 
         const int s0 = 2 * lane, s1 = 2 * lane + 1;
         const uint32_t k0 = (static_cast<uint32_t>(*reinterpret_cast<const uint16_t*>(Af + 2 * tpos(s0))) << 16) | s0;
         const uint32_t k1 = (static_cast<uint32_t>(*reinterpret_cast<const uint16_t*>(Af + 2 * tpos(s1))) << 16) | s1;
-        int state = static_cast<int>(__reduce_min_sync(0xFFFFFFFFu, min(k0, k1)) & 0xFFFFu);
+        int state = static_cast<int>(__reduce_min_sync(ROW_MASK, min(k0, k1)) & 0xFFFFu);
         // half backtrace t = 127..64: a before step t = entry t - 62, column 191 - t
         {
             uint32_t r = static_cast<uint32_t>(state) >> 2; int hp = state & 3;
@@ -281,20 +283,20 @@ cva_kernel(const __half* __restrict__ W, const float* __restrict__ X, const floa
             } else {                                   // row std (population), two-pass over the warp's 128 values
                 float s = (v.x + v.y) + (v.z + v.w);
 #pragma unroll
-                for (int o = 16; o >= 1; o >>= 1) s += __shfl_xor_sync(0xFFFFFFFFu, s, o);
+                for (int o = 16; o >= 1; o >>= 1) s += __shfl_xor_sync(ROW_MASK, s, o);
                 const float mean = s * (1.0f / 128.0f);
                 const float a0 = v.x - mean, a1 = v.y - mean, a2 = v.z - mean, a3 = v.w - mean;
                 float q2 = (a0 * a0 + a1 * a1) + (a2 * a2 + a3 * a3);
 #pragma unroll
-                for (int o = 16; o >= 1; o >>= 1) q2 += __shfl_xor_sync(0xFFFFFFFFu, q2, o);
+                for (int o = 16; o >= 1; o >>= 1) q2 += __shfl_xor_sync(ROW_MASK, q2, o);
                 sd = fmaxf(sqrtf(q2 * (1.0f / 128.0f)), 1e-12f);
             }
             const float sf = 2.0f / sd;
-            __half2 lo = __halves2half2(__float2half_rn(v.x * sf), __float2half_rn(v.y * sf));
-            __half2 hi = __halves2half2(__float2half_rn(v.z * sf), __float2half_rn(v.w * sf));
+            __half2 lo = __halves2half2(row_scale_half(v.x, sf), row_scale_half(v.y, sf));
+            __half2 hi = __halves2half2(row_scale_half(v.z, sf), row_scale_half(v.w, sf));
             uint2 pk; pk.x = *reinterpret_cast<uint32_t*>(&lo); pk.y = *reinterpret_cast<uint32_t*>(&hi);
             reinterpret_cast<uint2*>(Wr)[lane] = pk;
-            if (lane == 0) scale_out[static_cast<size_t>(row / rin) * rout + (row % rin)] = __float2bfloat16_rn(sd / 2.0f);
+            if (lane == 0) scale_out[static_cast<size_t>(row / rin) * rout + (row % rin)] = row_bf16(sd / 2.0f);
         } else {
             reinterpret_cast<uint2*>(Wr)[lane] = reinterpret_cast<const uint2*>(W + static_cast<size_t>(grow) * T)[lane];
         }
@@ -324,7 +326,7 @@ cva_kernel(const __half* __restrict__ W, const float* __restrict__ X, const floa
             const int s0i = 2 * lane, s1i = 2 * lane + 1;
             const uint32_t k0 = (static_cast<uint32_t>(*reinterpret_cast<const uint16_t*>(Am + 2 * tpos(s0i))) << 16) | s0i;
             const uint32_t k1 = (static_cast<uint32_t>(*reinterpret_cast<const uint16_t*>(Am + 2 * tpos(s1i))) << 16) | s1i;
-            hs = static_cast<int>(__reduce_min_sync(0xFFFFFFFFu, min(k0, k1)) & 0xFFFFu);
+            hs = static_cast<int>(__reduce_min_sync(ROW_MASK, min(k0, k1)) & 0xFFFFu);
         }
         uint32_t hr = static_cast<uint32_t>(hs) >> 2; int hh = hs & 3;
         {
@@ -377,9 +379,9 @@ cva_kernel(const __half* __restrict__ W, const float* __restrict__ X, const floa
             // BT3 from the end backtrace's start state
             const int s3 = state;
             __syncwarp();
-#pragma unroll 8
             {
                 uint32_t r3 = static_cast<uint32_t>(state) >> 2; int h3 = state & 3;
+#pragma unroll 8
                 for (int kk = T - 1; kk >= 0; --kk) {
                     S1[kk] = static_cast<unsigned char>(st_of(r3, h3));
                     const uint32_t rn = bstep3(H + kk * ENT + p2, Wr[cva_col<E>(kk)], cbTb + p2 + (h3 << 5), r3, pl);
@@ -395,9 +397,9 @@ cva_kernel(const __half* __restrict__ W, const float* __restrict__ X, const floa
                 __syncwarp();
                 cva_window<E>(H, Wr, cbw, aoff, wpos4);
                 state = m;
-#pragma unroll 8
                 {
                     uint32_t r4 = static_cast<uint32_t>(state) >> 2; int h4 = state & 3;
+#pragma unroll 8
                     for (int kk = T - 1; kk >= 0; --kk) {
                         S1[kk] = static_cast<unsigned char>(st_of(r4, h4));
                         const uint32_t rn = bstep3(H + kk * ENT + p2, Wr[cva_col<E>(kk)], cbTb + p2 + (h4 << 5), r4, pl);
@@ -444,20 +446,27 @@ static void launch_any(const __half* W, const float* X, const float* STD, const 
     auto stream = c10::cuda::getCurrentCUDAStream();
     auto go = [&](auto kern, int nw, int wsm) {
         const int smem = nw * wsm + 1024 * 2;
+#if !defined(__HIP_PLATFORM_AMD__)
         cudaFuncSetAttribute(kern, cudaFuncAttributeMaxDynamicSharedMemorySize, smem);
+#endif
         const int grid = std::min<int>((R + nw - 1) / nw, nsm * bps);
         kern<<<grid, 32 * nw, smem, stream>>>(W, X, STD, cb, cbw, codes, sc, R, rin, rout, R1, codes2, sc2);
     };
     // ctx > 0: the two-pass search with forward-1 context ctx (64 = bit-exact); ctx < 0: one-pass encoder, E = -ctx
     TORCH_CHECK(ctx == 64 || ctx == 48 || ctx == 32 || ctx == -32 || ctx == -40 || ctx == -48 || ctx == -64,
                 "encoder variant: ctx in {64 (exact), 48, 32} or one-pass E = -ctx in {32, 40, 48, 64}");
-    if (ctx == 64) go(viterbi_kernel<4, F32, 64>, 4, WARP_SMEM);
-    else if (ctx == 48) go(viterbi_kernel<4, F32, 48>, 4, WARP_SMEM);
-    else if (ctx == 32) go(viterbi_kernel<4, F32, 32>, 4, WARP_SMEM);
-    else if (ctx == -32) go(cva_kernel<4, F32, 32>, 4, CVA_WARP_SMEM);
-    else if (ctx == -40) go(cva_kernel<4, F32, 40>, 4, CVA_WARP_SMEM);
-    else if (ctx == -48) go(cva_kernel<4, F32, 48>, 4, CVA_WARP_SMEM);
-    else go(cva_kernel<4, F32, 64>, 4, CVA_WARP_SMEM);
+#if defined(__HIP_PLATFORM_AMD__)
+    constexpr int NW = 2; // 35 KiB LDS on wave32; four waves would need 68 KiB.
+#else
+    constexpr int NW = 4;
+#endif
+    if (ctx == 64) go(viterbi_kernel<NW, F32, 64>, NW, WARP_SMEM);
+    else if (ctx == 48) go(viterbi_kernel<NW, F32, 48>, NW, WARP_SMEM);
+    else if (ctx == 32) go(viterbi_kernel<NW, F32, 32>, NW, WARP_SMEM);
+    else if (ctx == -32) go(cva_kernel<NW, F32, 32>, NW, CVA_WARP_SMEM);
+    else if (ctx == -40) go(cva_kernel<NW, F32, 40>, NW, CVA_WARP_SMEM);
+    else if (ctx == -48) go(cva_kernel<NW, F32, 48>, NW, CVA_WARP_SMEM);
+    else go(cva_kernel<NW, F32, 64>, NW, CVA_WARP_SMEM);
     (void)warps;
 }
 
@@ -551,9 +560,9 @@ __global__ void block_mean_residual_kernel(const __nv_bfloat16* __restrict__ x, 
         amax = fmaxf(amax, fabsf(mu[c]));
     }
 #pragma unroll
-    for (int o = 16; o >= 1; o >>= 1) amax = fmaxf(amax, __shfl_xor_sync(0xFFFFFFFFu, amax, o));
+    for (int o = 16; o >= 1; o >>= 1) amax = fmaxf(amax, __shfl_xor_sync(ROW_MASK, amax, o));
     // torch's '/ 7' with a CPU-scalar divisor is a reciprocal multiply: amax * fp32(1/7) (BinaryDivTrueKernel)
-    const __nv_bfloat16 mus = __float2bfloat16_rn(__fmul_rn(amax, 1.0f / 7.0f));
+    const __nv_bfloat16 mus = row_bf16(__fmul_rn(amax, 1.0f / 7.0f));
     const float musf = __bfloat162float(mus);
     const float den = fmaxf(musf, 1e-30f);
     float mh[4];

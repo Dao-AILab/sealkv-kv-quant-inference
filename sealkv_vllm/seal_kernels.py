@@ -10,6 +10,7 @@ through the torch path, and the decode sealer rewrites some of those rows.
 from __future__ import annotations
 
 import torch
+from sealkv.kernels import native_hip
 import triton
 import triton.language as tl
 from triton.language.extra import libdevice
@@ -71,7 +72,7 @@ def _int4_mean(mu, inv_levels):
     amax = tl.max(tl.abs(mu), axis=0)
     mus = (amax * inv_levels).to(tl.bfloat16)
     musf = mus.to(tl.float32)
-    q = libdevice.div_rn(mu, tl.maximum(musf, 1e-30))
+    q = tl.div_rn(mu, tl.maximum(musf, 1e-30))
     u = tl.minimum(tl.maximum(libdevice.rint(q) + 8.0, 0.0), 15.0).to(tl.int32)
     mu_hat = musf * (u.to(tl.float32) - 8.0)
     return u, mus, mu_hat
@@ -171,7 +172,13 @@ def seal_mean(ring_k, ring_v, L, mid_mean, res, slots, N):
     assert mid_mean.is_contiguous() and L.dtype == torch.int32 and L.is_contiguous()
     assert slots.dtype == torch.int32 and slots.numel() >= N
     assert res.shape == (2, nL, N, nkh, D) and res.dtype == torch.float32 and res.is_contiguous()
+    if N == 0:
+        return res
     NBLK = mid_mean.shape[3]
+    if native_hip.enabled():
+        native_hip.launch("seal", [ring_k, ring_v, L, slots, mid_mean, res, None, None, None],
+                          [N, nkh, nslot, NBLK, 1, 0, nL, TAIL * D, TAIL * D])
+        return res
     kinv, vinv = inverse_perms(ring_k.device)
     _seal_mean[(nL * N * nkh,)](
         ring_k, ring_v, L, slots, mid_mean, res, kinv, vinv,

@@ -23,7 +23,7 @@ from sealkv import codec2, codec3  # noqa: E402
 from sealkv import pack as pack_mod  # noqa: E402
 from tests.reference import cva_ref, cva2_ref  # noqa: E402
 
-pytestmark = pytest.mark.gpu
+pytestmark = [pytest.mark.gpu, pytest.mark.radeon]
 
 FIXTURES = os.path.join(os.path.dirname(__file__), "fixtures")
 
@@ -278,17 +278,18 @@ def test_encoders_import_without_vendor_gpu():
 
 
 # --------------------------------------------------------------------------- trellis.py, K4/K2
-def test_trellis_quantize_cuda_backend_plumbing_gpu():
+def test_trellis_quantize_native_backend_plumbing_gpu():
     """``sealkv.trellis.quantize(backend="cuda")`` returns the right shape and dtype and records
     ``"cuda"`` in ``backend_report()`` for K=4 and K=2 at T=128. This is a plumbing check only;
     bit-exactness is covered by ``tests/test_trellis.py``."""
     from sealkv import trellis
+    backend = "hip" if torch.version.hip else "cuda"
     torch.manual_seed(0)
     cb = _codebook().to("cuda")
     for K in (4, 2):
         W = torch.randn(64, 128, device="cuda") * 2.0
-        sym_cuda = trellis.quantize(W.to(torch.float16), cb, K=K, T=128, backend="cuda")
+        sym_cuda = trellis.quantize(W.to(torch.float16), cb, K=K, T=128, backend=backend)
         assert sym_cuda.shape == (64, 128)
         assert sym_cuda.dtype == torch.uint8
         assert int(sym_cuda.max()) < (1 << K)
-        assert trellis.backend_report()[f"K{K}_T128"] == "cuda"
+        assert trellis.backend_report()[f"K{K}_T128"] == backend

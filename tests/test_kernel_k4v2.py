@@ -27,7 +27,7 @@ from sealkv.kernels.k4v2 import pack_sealkv_middle_v2, sealkv_k4v2_decode
 from tests._builders import fast_seal_role
 from tests.reference.dense_attention import fp32_attn, relerr
 
-pytestmark = pytest.mark.gpu
+pytestmark = [pytest.mark.gpu, pytest.mark.radeon]
 
 DEV = "cuda"
 HEAD, TAIL, D = 128, 256, 128
@@ -117,6 +117,7 @@ def test_matches_fp32_dequant(CB, SM, B, Hq):
 
 
 @pytest.mark.parametrize("cfg", CFGS)
+@pytest.mark.hopper
 def test_all_configs(CB, cfg):
     a = build(CB, 2, 512, seed=int(sum(cfg)))
     assert relerr(run(a, CB, cfg=cfg), reference(a, CB)) < TOL
@@ -227,6 +228,7 @@ def _load_fixture():
 
 
 @pytest.mark.parametrize("i", range(6))
+@pytest.mark.hopper
 def test_golden_fixture_matches_production_tree(monkeypatch, CB, i):
     """``SEALKV_REDUCE_WIDE=0`` forces the one-warp merge. Output must match the recorded
     reference digest bitwise."""
@@ -240,6 +242,7 @@ def test_golden_fixture_matches_production_tree(monkeypatch, CB, i):
 
 
 @pytest.mark.parametrize("i", range(6))
+@pytest.mark.hopper
 def test_golden_fixture_matches_fast_tree(CB, i):
     """Default settings must match the recorded reference digest bitwise."""
     d = _load_fixture()

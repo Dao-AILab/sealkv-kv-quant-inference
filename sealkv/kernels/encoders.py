@@ -1,10 +1,10 @@
-"""Prefill Viterbi encoders for K=4 and K=2 (L=10, T=128): the CUDA Viterbi quantize, the fused
+"""Prefill Viterbi encoders for K=4 and K=2 (L=10, T=128): the CUDA and HIP Viterbi encoders, the fused
 per-token normalise+encode+pack entry points used by the prefill seal, and the INT4 block-mean
 prologue.
 
 Two compiled extensions sit behind this module: ``encode_k4.cu`` (K=4) and ``encode_2bit.cu``
 (K=2). ``module()`` and ``module2()`` build and cache them; ``module()`` also builds the K=2
-extension, so one call warms both caches. ``sealkv.trellis``'s ``cuda`` backend calls
+extension on CUDA. On ROCm the two widths warm independently. ``sealkv.trellis``'s ``cuda`` backend calls
 ``viterbi_encode`` and ``viterbi2_encode`` at ``ctx=64`` regardless of ``SEALKV_ENC_CTX``.
 That variable only changes the fused entry points below (``seal_encode_into``,
 ``seal_encode_kv``, ``seal2_encode_into``).
@@ -16,7 +16,7 @@ from typing import Tuple
 
 import torch
 
-from . import _build
+from . import _build, native_hip
 
 # ---------------------------------------------------------------------------------- ctx values
 # Accepted ctx values. ctx=64 is the two-pass tail-biting search; a negative ctx = -E selects
@@ -69,9 +69,7 @@ _vperm: dict = {}
 # --------------------------------------------------------------------------------- build/cache
 def module():
     """Builds (once per process) and returns the compiled K4 encoder extension
-    (``encode_k4.cu``). Also builds the K2 extension as a side effect (see ``module2()``), so
-    that the one call ``python -m sealkv.kernels.build``'s ``encoders`` target makes warms both
-    caches this module wraps."""
+    (``encode_k4.cu``). CUDA also builds the K2 extension for existing callers."""
     global _mod
     if _mod is None:
         _mod = _build.load_extension(
@@ -79,7 +77,8 @@ def module():
             sources=[_build.csrc_path("encode_k4.cu")],
             defs_env="SEALKV_ENC_K4_DEFS",
         )
-    module2()
+    if not torch.version.hip:
+        module2()
     return _mod
 
 
@@ -131,6 +130,8 @@ def viterbi_encode(W_fp16: torch.Tensor, cb_bf16: torch.Tensor, ctx: int = 64) -
     from sealkv import pack as pack_mod
     assert W_fp16.dim() == 2 and W_fp16.shape[1] == 128, f"W [R, 128] fp16, got {tuple(W_fp16.shape)}"
     ctx = _validate_ctx("ctx", ctx, K4_CTX_VALID)
+    if ctx == 64 and native_hip.enabled():
+        return pack_mod.unpack_int32_to_nibbles(native_hip.encode(W_fp16.half().contiguous(), cb_bf16, 4))
     cb16, cbw = codebook(cb_bf16)
     packed = module().viterbi_encode(W_fp16.to(torch.float16).contiguous(), cb16, cbw, WARPS, BPS, ctx)
     return pack_mod.unpack_int32_to_nibbles(packed)
@@ -146,6 +147,8 @@ def viterbi2_encode(W_fp16: torch.Tensor, cb_bf16: torch.Tensor, ctx: int = 64) 
     from sealkv import codec3
     assert W_fp16.dim() == 2 and W_fp16.shape[1] == 128, f"W [R, 128] fp16, got {tuple(W_fp16.shape)}"
     ctx = _validate_ctx("ctx", ctx, K2_CTX_VALID)
+    if ctx == 64 and native_hip.enabled():
+        return codec3.unpack_k2(native_hip.encode(W_fp16.half().contiguous(), cb_bf16, 2))
     cbw2, vperm = codebook2(cb_bf16)
     packed = module2().viterbi2_encode(W_fp16.to(torch.float16).contiguous(), cbw2, vperm, 0, BPS2, ctx)
     return codec3.unpack_k2(packed)
@@ -158,6 +161,9 @@ def seal_encode_into(X: torch.Tensor, std: torch.Tensor, cb_bf16: torch.Tensor,
     codes written into ``codes_out`` rows ``(g*rout + r)`` and ``bf16(std/2)`` into ``scale_out``,
     in one launch. Uses the module-level ``CTX`` (``SEALKV_ENC_CTX``). ``viterbi_encode`` does not
     read this variable."""
+    if CTX == 64 and native_hip.enabled():
+        native_hip.encode(X, cb_bf16, 4, std=std, codes=codes_out, scales=scale_out, rin=rin, rout=rout)
+        return
     cb16, cbw = codebook(cb_bf16)
     module().seal_encode_into(X, std, cb16, cbw, codes_out, scale_out, rin, rout, WARPS, BPS, CTX)
 
@@ -166,6 +172,11 @@ def seal_encode_kv(X: torch.Tensor, std: torch.Tensor, cb_bf16: torch.Tensor, kc
                    ks: torch.Tensor, vc: torch.Tensor, vs: torch.Tensor, rin: int, rout: int) -> None:
     """K rows then V rows of one layer (``X [2*G*rin, 128]``) in one launch. Always the
     module-level ``CTX``."""
+    if CTX == 64 and native_hip.enabled():
+        pairs = zip(X.chunk(2), std.chunk(2), (kc, vc), (ks, vs))
+        for x, sd, codes, scales in pairs:
+            native_hip.encode(x, cb_bf16, 4, std=sd, codes=codes, scales=scales, rin=rin, rout=rout)
+        return
     cb16, cbw = codebook(cb_bf16)
     module().seal_encode_kv(X, std, cb16, cbw, kc, ks, vc, vs, rin, rout, WARPS, BPS, CTX)
 
@@ -177,6 +188,9 @@ def seal2_encode_into(X: torch.Tensor, std: torch.Tensor, cb_bf16: torch.Tensor,
     ``X [G*rin, 128]`` fp32 + ``std`` fp32 -> codes ``[G, rout, 8]`` int32 (``layout=0``:
     ``sealkv.codec3`` order, ``layout=1``: ``sealkv.codec2`` order) + ``bf16(std/2)`` scales.
     Uses the module-level ``CTX2`` (``SEALKV_ENC2_CTX``)."""
+    if CTX2 == 64 and native_hip.enabled():
+        native_hip.encode(X, cb_bf16, 2, bool(layout), std=std, codes=codes_out, scales=scale_out, rin=rin, rout=rout)
+        return
     cbw2, vperm = codebook2(cb_bf16)
     module2().seal2_encode_into(X, std, cbw2, vperm, codes_out, scale_out, rin, rout, layout, BPS2, CTX2)
 
@@ -186,4 +200,10 @@ def block_mean_residual(x_rows: torch.Tensor, nb: int, base: torch.Tensor, u: to
     """Exact ``sealkv.codec.int4_block_mean`` + residual for ``x_rows`` (bf16
     ``[G, >=16*nb, 128]``, row stride 128) into ``base`` (fp32 ``[G, 16*nb, 128]``), ``u``
     (uint8 ``[G, nb, 128]``), ``mus`` (bf16 ``[G, nb]``)."""
+    if nb == 0 or x_rows.shape[0] == 0:
+        return
+    if native_hip.enabled():
+        native_hip.launch("seal", [x_rows, None, None, None, None, base, None, u, mus],
+                          [1, x_rows.shape[0], 1, nb, nb * 16, 0, 1, x_rows.stride(0), 0])
+        return
     module().block_mean_residual(x_rows, x_rows.stride(0), nb, base, u, mus)

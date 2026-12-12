@@ -16,6 +16,7 @@ its stores are self-consistent.
 import math
 
 import torch
+from sealkv.kernels import native_hip
 import triton
 import triton.language as tl
 
@@ -146,6 +147,10 @@ def rot_rows(x, y, inverse=False):
     if R == 0:
         return y
     hs = sign_matrices(x.device)[1 if inverse else 0]
+    if native_hip.enabled():
+        native_hip.launch("rotation", [x, None, None, hs, y, None, None, None, None, None, None],
+                          [N, HH, 0, sx0, sx1, 0, 0, 0, 0, sy0, sy1])
+        return y
     _rot_rows[(triton.cdiv(R, M),)](x, sx0, sx1, y, sy0, sy1, hs, SCALE, R, HH,
                                     M=M, D=D, num_warps=4)
     return y
@@ -171,6 +176,10 @@ def rot_qkv(q, k, v, qr, ring_k, ring_v, sink_k, sink_v, L, slots):
     NQP = triton.cdiv(RQ, M)
     hs, _ = sign_matrices(q.device)
     grid = (NQP + 2 * triton.cdiv(RKV, M),)
+    if native_hip.enabled():
+        native_hip.launch("rotation", [q, k, v, hs, qr, ring_k, ring_v, sink_k, sink_v, L, slots],
+                          [N, HH, NKH, sq0, sq1, sk0, sk1, sv0, sv1, qr.stride(0), qr.stride(1)])
+        return qr
     _rot_qkv[grid](q, sq0, sq1, qr, k, sk0, sk1, v, sv0, sv1, ring_k, ring_v, sink_k, sink_v,
                    L, slots, hs, SCALE, RQ, RKV, HH, NKH, NQP, M=M, D=D, TAIL=TAIL, HEAD=HEAD,
                    num_warps=4)
@@ -179,5 +188,8 @@ def rot_qkv(q, k, v, qr, ring_k, ring_v, sink_k, sink_v, L, slots):
 
 def bump_L(L, slots, N, dummy):
     """L[slots[:N]] += 1 in one launch; the DUMMY slot is reset to 0 instead."""
+    if native_hip.enabled():
+        native_hip.launch("bump", [L, slots], [N, dummy])
+        return
     _bump_L[(triton.cdiv(N, 64),)](L, slots, N, dummy, B=64, num_warps=2)
 

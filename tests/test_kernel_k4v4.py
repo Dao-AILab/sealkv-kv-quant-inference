@@ -25,7 +25,7 @@ from sealkv.kernels.k4v4 import alloc_workspace, num_warps, pack_sealkv_middle, 
 from tests import _builders as tb
 from tests.reference.dense_attention import fp32_attn, relerr
 
-pytestmark = pytest.mark.gpu
+pytestmark = [pytest.mark.gpu, pytest.mark.radeon]
 
 DEV = "cuda"
 TOL = tb.TOL
@@ -50,7 +50,7 @@ def _cuda_empty_cache_between_tests():
         torch.cuda.empty_cache()
 
 
-@pytest.mark.parametrize("SM,B,Hq", [(32, 4, 32), (64, 2, 32), (128, 3, 32), (640, 2, 32),
+@pytest.mark.parametrize("SM,B,Hq", [(32, 2, 8), (32, 2, 16), (32, 4, 32), (64, 2, 32), (128, 3, 32), (640, 2, 32),
                                      (2048, 2, 32), (2048, 1, 64), (32384, 1, 32)])
 def test_matches_fp32_dequant(CB, SM, B, Hq):
     a = tb.build(CB, B, SM, Hq=Hq, seed=SM * 7 + B)
@@ -116,6 +116,7 @@ def test_extreme_int4_means(CB):
     assert e < TOL, f"extreme means: rel-err {e:.3e}"
 
 
+@pytest.mark.hopper
 def test_all_cfgs(CB):
     a = tb.build(CB, 2, 1056, seed=3)
     ref = tb.reference(a, CB)
@@ -139,6 +140,7 @@ def test_split_parity(CB):
         assert e < 2e-3, f"cfg={cfg} parity {e:.3e}"
 
 
+@pytest.mark.hopper
 def test_balanced_geometry(CB):
     """Every warp of the balanced grid must own a contiguous run of at most ``ceil(T/W)``
     stages and every ``(b, h)`` must be reduced exactly once: exercised by shapes whose stage
@@ -229,7 +231,7 @@ def test_rotation_end_to_end(CB):
     assert e < TOL, f"rotation e2e rel-err {e:.3e}"
 
 
-@pytest.mark.parametrize("L", [1, 17, 52, 128, 129, 200, 353, 383, 384, 385, 415, 416, 449, 640, 1000, 1023])
+@pytest.mark.parametrize("L", [1, 17, 52, 127, 128, 129, 200, 353, 383, 384, 385, 415, 416, 417, 449, 640, 1000, 1023])
 def test_exact_frame_ragged(CB, L):
     """True length ``L`` (any value): the kernel attends sink u sealed middle u circular ring
     = tokens ``[0, L)`` exactly once (no double attention, no garbage row), for ``L < 128``,
@@ -332,6 +334,7 @@ def _load_fixture():
 
 
 @pytest.mark.parametrize("i", range(6))
+@pytest.mark.hopper
 def test_golden_fixture_matches_production_tree(monkeypatch, CB, i):
     """``SEALKV_REDUCE_WIDE=0`` forces the one-warp merge. Output must match the recorded
     reference digest bitwise."""
@@ -352,6 +355,7 @@ def test_golden_fixture_matches_production_tree(monkeypatch, CB, i):
 
 
 @pytest.mark.parametrize("i", range(6))
+@pytest.mark.hopper
 def test_golden_fixture_matches_fast_tree(CB, i):
     """Default settings (``SEALKV_REDUCE_WIDE`` unset) must match the recorded reference digest
     bitwise, so the wide-merge dispatch and arithmetic have not changed."""

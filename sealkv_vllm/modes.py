@@ -12,6 +12,8 @@ not already set, so ``SEALKV_LEGACY_MODE=1 SEALKV_FAST_SEAL=1`` keeps the fast s
 from __future__ import annotations
 
 import os
+
+import torch
 from typing import Dict
 
 # name -> (default value, reference-mode value). Order matches the keys printed by resolve().
@@ -42,13 +44,15 @@ def resolve() -> Dict[str, str]:
     resolved: Dict[str, str] = {"legacy_mode": "1" if legacy else "0"}
     for name, (default_v, legacy_v) in _VARS.items():
         want = legacy_v if legacy else default_v
+        if torch.version.hip and name == "SEALKV_PREFILL_ATTN":
+            want = "sdpa"
         if name not in os.environ:
             os.environ[name] = want
         resolved[_field_name(name)] = os.environ[name]
     tb_name = "SEALKV_TRELLIS_BACKEND"
     if tb_name not in os.environ:
         if legacy:
-            os.environ[tb_name] = "triton" if _vendored_triton_available() else "cuda"
+            os.environ[tb_name] = "hip" if torch.version.hip else "triton" if _vendored_triton_available() else "cuda"
             if os.environ[tb_name] == "cuda":
                 print("sealkv_vllm.modes: the Triton trellis encoder is not bundled; using the "
                       "'cuda' backend. Decode-time stores are bitwise identical; only seal "
