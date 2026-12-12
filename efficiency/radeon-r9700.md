@@ -1,11 +1,45 @@
 # Qwen3-8B on Radeon AI PRO R9700
 
+The original throughput sweep used commit `02b1054`, before the grouped attention numerical fix.
 On one gfx1201 card at 64K context, native HIP K4V4, K4V2 and K2V2 reached **1.62×, 2.09× and 2.47×**
 the BF16 peak decode throughput using the repository's `sweep_512.py` `tokps` metric. BF16 held one
 request at that length. The compressed caches held two, three and five. At batch one the variation
 across repeats covered parity with BF16 for all three widths.
 
-## Measured throughput
+## Grouped attention regression
+
+Commit `2e97194` computes the key block-mean dot product separately from the token residual. For values
+it multiplies the shared block mean by the FP32 softmax mass of the tile and accumulates the residual
+separately. It also masks the K/V fragment for tokens past the sequence length before matrix multiplication.
+
+The shipped codebook can represent distinct residuals that disappear when added to a mean of 96 and rounded
+to BF16. The key regression checks that attention distinguishes those tokens. The value regression gives
+two blocks opposite means and equal probability mass so their residual remains observable in the output.
+Two tail cases fill unused sink and ring rows with NaN and infinity. All four cases run against independent
+FP32 attention for K4V4, K4V2 and K2V2 in both split and unsplit modes on R9700.
+
+```bash
+python -m pytest -q tests/test_native_hip.py -k grouped_block_means_and_tail
+# Original binary: 24 failed. Corrected binary: 24 passed.
+```
+
+## WikiText-2 after the correction
+
+Qwen3-8B on R9700 scored the same 4,094 token predictions used in the original measurement. Each of two
+4,096-token chunks received a 2,048-token prefill followed by teacher-forced decode in eager vLLM at
+batch two. All runs use the same saved BF16 log-probabilities (PPL 10.34185). Lower PPL indicates a
+higher likelihood for the observed tokens. The reference column uses the existing Radeon attention backend.
+
+| KV | Radeon reference PPL | Original HIP PPL (`02b1054`) | Corrected HIP PPL (`2e97194`) | Corrected top-1 agreement with BF16 |
+|---|---:|---:|---:|---:|
+| K4V4 | 10.31894 | 10.34748 | 10.32161 | 98.46% |
+| K4V2 | 10.39386 | 10.38075 | 10.37007 | 97.48% |
+| K2V2 | 10.52465 | 10.51563 | 10.53087 | 95.68% |
+
+For K4V4 the gap to the reference backend fell from +0.02854 to +0.00267 on these chunks.
+[Reproduce the quality comparison](../scripts/rocm/README.md#quality-graph-and-pool-checks)
+
+## Measured throughput at 02b1054
 
 Each row is relative to BF16 on the same physical card and at the same context length. The peak is the
 highest observed across the confirmed batches. The last column includes prefill and 64 generated tokens,
@@ -53,13 +87,9 @@ The K4, K2 and V2 encoders produced bit-identical packed codes to the existing i
 rows per layout. Cross-read/write tests exercise both pool implementations. Independent FP32 attention
 tests cover GQA ratios 1–8, discontiguous slots, sink/ring boundaries, empty partials and graph replay.
 
-On the same 4,094 WikiText-2 teacher-forced positions, BF16 perplexity was 10.34185. Native K4V4, K4V2
-and K2V2 scored 10.34748, 10.38075 and 10.51563. Top-1 agreement with BF16 was 98.63%, 97.56% and
-95.80%. K4V4 perplexity rose by 0.02854 from the reference Radeon backend. The first attention-output
-difference appeared at the first decoded position (2,048), consistent with rounding for BF16 WMMA.
-
-The ROCm test environment passed 227 CPU tests and 103 operator tests. Each width passed 37 pool and
-service integration tests. Qwen3-0.6B ran in eager and graph modes, and Qwen3-8B graph generation passed
+After the grouped attention change the ROCm test environment passed 227 CPU tests and 127 operator tests
+(68 skipped). Each width passed 37 pool and service integration tests (one skipped per width). A project
+environment using the trimmed ROCm requirements served a Qwen3-0.6B HTTP completion. In the original qualification, Qwen3-0.6B ran in eager and graph modes, and Qwen3-8B graph generation passed
 at TP1 and TP2 for all three widths. Each TP2 rank owned four KV heads across 36 layers.
 Two processes built and loaded the installed wheel against one empty cache and replayed graphs on
 non-default streams. [Test and build commands](../scripts/rocm/README.md)
