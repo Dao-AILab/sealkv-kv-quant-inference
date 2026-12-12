@@ -11,9 +11,13 @@ __global__ void probe(Frame frame, int count, int middle, float *out) {
     int d = (i % 16) * 8;
     float checksum = 0;
     if constexpr (Stage == 2) {
-        frag values = unpack8<Bits, Value>(frame, frame.cb, row, d);
+        frag values = lookup8<Bits, Value>(frame, frame.cb, row, d);
 #pragma unroll
-        for (int j = 0; j < 8; ++j) checksum += float(values[j]);
+        for (int j = 0; j < 8; ++j) {
+            const uint32_t *record = frame.mean + (row / 16) * 36;
+            float mean = mean_scale<Value>(record) * mean_nibble<Value>(record, d + j);
+            checksum += float(bf(fmaf(float(values[j]), float((Value ? frame.vs : frame.ks)[row]), mean)));
+        }
     } else {
         auto bytes = (Value ? frame.vc : frame.kc) + row * (16 * Bits);
         int b = d * Bits / 8;

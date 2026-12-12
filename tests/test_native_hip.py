@@ -150,3 +150,63 @@ def test_pool_interoperability_and_middle_fields(monkeypatch):
             assert not torch.equal(baseline, read()), (side, field)
             target.copy_(original)
     assert torch.equal(baseline, read())
+
+
+@pytest.mark.parametrize("arm", ["k4v4", "k4v2", "k2v2"])
+@pytest.mark.parametrize("balanced", [True, False])
+@pytest.mark.parametrize("case", ["key_residual", "value_residual", "sink_padding", "ring_padding"])
+def test_grouped_block_means_and_tail(monkeypatch, arm, balanced, case):
+    from sealkv import codec
+
+    monkeypatch.setenv("SEALKV_RADEON_BACKEND", "hip")
+    bench = importlib.import_module("sealkv.bench." + arm)
+    oracle = importlib.import_module("tests._builders" if arm == "k4v4" else "tests.test_kernel_" + arm)
+    a = {k: torch.zeros_like(t[:, :1].contiguous()) for k, t in bench.make_args(1, 416).items()}
+    a["q"] = torch.zeros((1, 4, 128), device="cuda", dtype=torch.bfloat16)
+    cb = load_codebook().cuda()
+    u = torch.full((1, 1, 2, 128), 8, device="cuda", dtype=torch.uint8)
+    ku, vu = u.clone(), u.clone()
+    kscale = torch.ones((1, 1, 2), device="cuda", dtype=torch.bfloat16)
+    vscale = kscale.clone()
+    length = 416
+    # All-zero and all-one bitstreams select the shipped codebook's entries 0 and 1023
+    # for every dimension in both 2-bit layouts and in the 4-bit layout.
+    if case == "key_residual":
+        a["q"].copy_(torch.tensor([1., .5, 1.5, 2.], device="cuda").view(1, 4, 1))
+        ku.fill_(14)
+        kscale.fill_(16)
+        a["kc"][:, :, 1::2].fill_(-1)
+        a["ks"].fill_(1 / 32)
+        a["vc"][:, :, 1::2].fill_(-1)
+        a["vs"].fill_(1)
+    elif case == "value_residual":
+        # Equal softmax mass cancels the two opposite means. Only the small residual remains.
+        vu[:, :, 0].fill_(14)
+        vu[:, :, 1].fill_(2)
+        vscale.fill_(16)
+        a["vc"][:, :, 1::2].fill_(-1)
+        a["vs"].fill_(1 / 32)
+    else:
+        length = 7 if case == "sink_padding" else 401
+        a["vh"].fill_(1)
+        a["vt"].fill_(1)
+        tail = torch.arange(length, (length + 15) // 16 * 16, device="cuda")
+        values = a["vh"] if length < 128 else a["vt"]
+        indices = tail if length < 128 else (tail - 128) % 256
+        values[:, :, indices[::2]] = float("nan")
+        values[:, :, indices[1::2]] = float("inf")
+
+    a["mean"] = codec.pack_mean_records(ku, vu, kscale, vscale)
+    km, vm = oracle.deq_middle(a, cb)
+    middle = max(128, (length + 31) // 32 * 32 - 256)
+    ring = (torch.arange(min(middle, length), length, device="cuda") - 128) % 256
+    keys = torch.cat((a["kh"][:, :, :length], km[:, :, :middle-128], a["kt"][:, :, ring]), dim=2)
+    values = torch.cat((a["vh"][:, :, :length], vm[:, :, :middle-128], a["vt"][:, :, ring]), dim=2)
+    expected = fp32_attn(a["q"], keys, values, 128 ** -.5)
+    if case == "key_residual":
+        assert expected[0, 0, 0] > 1.7
+    if case == "value_residual":
+        assert expected.abs().min() > .005
+    buffers = [a[name] for name in ("kh", "vh", "kc", "ks", "vc", "vs", "kt", "vt", "mean")]
+    actual = radeon.decode(a["q"], *buffers, cb, None, balanced, None, length, None, None, None, None)
+    torch.testing.assert_close(actual.float(), expected, atol=5e-5, rtol=5e-3)

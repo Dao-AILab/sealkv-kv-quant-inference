@@ -37,6 +37,15 @@ struct Frame {
     float factor;
 };
 
+template <bool Value> __device__ inline int mean_nibble(const uint32_t *record, int d) {
+    const int pos = mean_position<Value>(d);
+    return int((record[(Value ? 16 : 0) + pos / 8] >> (pos % 8 * 4)) & 15) - 8;
+}
+
+template <bool Value> __device__ inline float mean_scale(const uint32_t *record) {
+    return float(__builtin_bit_cast(bf, uint16_t(record[32] >> (Value ? 16 : 0))));
+}
+
 template <int Bits, bool Value> __device__ inline float unpack(const Frame &f, int64_t row, int d) {
     const auto bytes = (Value ? f.vc : f.kc) + row * (16 * Bits);
     int b = d * Bits / 8;
@@ -44,10 +53,7 @@ template <int Bits, bool Value> __device__ inline float unpack(const Frame &f, i
     unsigned hi = bytes[byte_position<Bits, Value>((b + 1) & (16 * Bits - 1))];
     int index = ((lo | hi << 8) >> (d * Bits % 8)) & 1023;
     const auto rec = f.mean + (row >> 4) * 36;
-    int pos = mean_position<Value>(d);
-    int nibble = (rec[(Value ? 16 : 0) + pos / 8] >> (pos % 8 * 4)) & 15;
-    auto raw = uint16_t(rec[32] >> (Value ? 16 : 0));
-    float mean = float(__builtin_bit_cast(bf, raw)) * (nibble - 8);
+    float mean = mean_scale<Value>(rec) * mean_nibble<Value>(rec, d);
     return fmaf(float(f.cb[index]), float((Value ? f.vs : f.ks)[row]), mean);
 }
 
@@ -63,7 +69,7 @@ __device__ inline float read_kv(const Frame &f, int64_t head, int t, int d, int 
 // Eight adjacent dimensions share a residual scale and a single look-ahead byte.
 // A 2-bit V row interleaves the low and high halves of each 16-byte packet.
 template <int Bits, bool Value>
-__device__ inline frag unpack8(const Frame &f, const bf *table, int64_t row, int d) {
+__device__ inline frag lookup8(const Frame &f, const bf *table, int64_t row, int d) {
     const auto bytes = (Value ? f.vc : f.kc) + row * (16 * Bits);
     int b = d * Bits / 8;
     uint32_t word;
@@ -74,18 +80,13 @@ __device__ inline frag unpack8(const Frame &f, const bf *table, int64_t row, int
     else
         word = bytes[byte_position<2, true>(b)] | (bytes[byte_position<2, true>(b + 1)] << 8);
     unsigned extra = bytes[byte_position<Bits, Value>((b + Bits) & (16 * Bits - 1))];
-    const auto record = f.mean + (row >> 4) * 36;
-    float scale = float((Value ? f.vs : f.ks)[row]);
-    float mus = float(__builtin_bit_cast(bf, uint16_t(record[32] >> (Value ? 16 : 0))));
     frag result;
 #pragma unroll
     for (int i = 0; i < 8; ++i) {
-        int pos = mean_position<Value>(d + i);
-        int u = (record[(Value ? 16 : 0) + pos / 8] >> ((pos & 7) * 4)) & 15;
         unsigned window = word >> (i * Bits);
         if (i * Bits + 10 > 8 * Bits)
             window |= extra << (8 * Bits - i * Bits);
-        result[i] = bf(fmaf(float(table[window & 1023]), scale, (u - 8) * mus));
+        result[i] = table[window & 1023];
     }
     return result;
 }

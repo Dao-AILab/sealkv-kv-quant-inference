@@ -772,7 +772,7 @@ class SealKVImpl(TritonAttentionImpl):
         The balanced schedule spreads every shape over all SMs, so the config only
         sets warps/SM and stage depth; (32,2,12) is expected to win nearly everywhere."""
         if torch.version.hip:
-            return _K.DEFAULT_CFG  # Radeon uses a fixed split-sequence Triton kernel.
+            return _K.DEFAULT_CFG  # Radeon selects its decode implementation and split count in radeon.decode.
         key = (st.N, st.SMexp, st.nkh, st.D, st.Hq)
         if key in _TUNED:
             return _TUNED[key]      # all 36 layers share one shape

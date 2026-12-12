@@ -16,6 +16,7 @@ template <int K, int V> __global__ __launch_bounds__(32) void grouped_decode(Fra
     const int tiles = (length + 15) / 16;
     frag q[8];
     accum8 acc[8]{};
+    __shared__ float vmean[128];
     __shared__ bf values[16][128 + 8];
     __shared__ bf table[(K == 4 && V == 4) ? 1024 : 1];
     if constexpr (K == 4 && V == 4)
@@ -24,22 +25,53 @@ template <int K, int V> __global__ __launch_bounds__(32) void grouped_decode(Fra
     __syncthreads();
     for (int i = 0; i < 8; ++i)
         q[i] = c < group ? *reinterpret_cast<const frag *>(f.q + query * 128 + i * 16 + half * 8) : frag{};
+    // Each half-wave reduces two query heads across 16 eight-element slices.
+    const bf *mean_q = f.q + (int64_t(batch) * f.heads + kv * group + half * 2) * 128 + c * 8;
+    const frag mq0 = *reinterpret_cast<const frag *>(mean_q);
+    const frag mq1 = *reinterpret_cast<const frag *>(mean_q + 128);
     float top = -INFINITY, total = 0;
     for (int tile = tiles * part / f.splits; tile < tiles * (part + 1) / f.splits; ++tile) {
         const int t = tile * 16 + c;
+        const bool sealed = tile >= 8 && tile < middle / 16;
+        const int64_t first = head * f.sm + tile * 16 - 128;
+        float mean_score = 0, key_scale = 1, value_scale = 1;
+        if (sealed) {
+            const uint32_t *record = f.mean + (first / 16) * 36;
+            float dot0 = 0, dot1 = 0;
+#pragma unroll
+            for (int e = 0; e < 8; ++e) {
+                int d = c * 8 + e;
+                float k = float(mean_nibble<false>(record, d));
+                dot0 = fmaf(float(mq0[e]), k, dot0);
+                dot1 = fmaf(float(mq1[e]), k, dot1);
+                if (!half)
+                    vmean[d] = mean_scale<true>(record) * mean_nibble<true>(record, d);
+            }
+#pragma unroll
+            for (int delta = 8; delta; delta >>= 1) {
+                dot0 += __shfl_xor(dot0, delta);
+                dot1 += __shfl_xor(dot1, delta);
+            }
+            // Lanes 0,1 and 16,17 now hold dots for queries 0,1 and 2,3.
+            mean_score = __shfl((c & 1) ? dot1 : dot0, (c & 2) * 8 + (c & 1)) * mean_scale<false>(record);
+            key_scale = float(f.ks[first + c]);
+            value_scale = float(f.vs[first + c]);
+        }
         accum8 score{};
 #pragma unroll
         for (int i = 0; i < 8; ++i) {
             frag k, v;
             int d = 16 * i + half * 8;
-            if (tile < 8) {
+            if (t >= length) {
+                k = v = frag{};
+            } else if (tile < 8) {
                 int64_t off = (head * 128 + t) * 128 + d;
                 k = *reinterpret_cast<const frag *>(f.kh + off);
                 v = *reinterpret_cast<const frag *>(f.vh + off);
-            } else if (tile < middle / 16) {
+            } else if (sealed) {
                 int64_t row = head * f.sm + t - 128;
-                k = unpack8<K, false>(f, (K == 4 && V == 4) ? table : f.cb, row, d);
-                v = unpack8<V, true>(f, (K == 4 && V == 4) ? table : f.cb, row, d);
+                k = lookup8<K, false>(f, (K == 4 && V == 4) ? table : f.cb, row, d);
+                v = lookup8<V, true>(f, (K == 4 && V == 4) ? table : f.cb, row, d);
             } else {
                 int64_t off = (head * 256 + ((t - 128) & 255)) * 128 + d;
                 k = *reinterpret_cast<const frag *>(f.kt + off);
@@ -50,7 +82,10 @@ template <int K, int V> __global__ __launch_bounds__(32) void grouped_decode(Fra
         }
         float maximum = -INFINITY;
         for (int e = 0; e < 8; ++e) {
-            score[e] = tile * 16 + half * 8 + e < length ? score[e] * f.factor : -INFINITY;
+            int token = half * 8 + e;
+            if (sealed)
+                score[e] = fmaf(score[e], __shfl(key_scale, token), mean_score);
+            score[e] = tile * 16 + token < length ? score[e] * f.factor : -INFINITY;
             maximum = fmaxf(maximum, score[e]);
         }
         maximum = fmaxf(top, fmaxf(maximum, __shfl_xor(maximum, 16)));
@@ -59,10 +94,11 @@ template <int K, int V> __global__ __launch_bounds__(32) void grouped_decode(Fra
         float sum = 0;
         for (int e = 0; e < 8; ++e) {
             float weight = expf(score[e] - maximum);
-            p[e] = bf(weight);
+            p[e] = bf(sealed ? weight * __shfl(value_scale, half * 8 + e) : weight);
             sum += weight;
         }
-        total = total * alpha + sum + __shfl_xor(sum, 16);
+        const float mass = sum + __shfl_xor(sum, 16);
+        total = total * alpha + mass;
         top = maximum;
         __syncthreads();
 #pragma unroll
@@ -71,6 +107,9 @@ template <int K, int V> __global__ __launch_bounds__(32) void grouped_decode(Fra
             for (int e = 0; e < 8; ++e)
                 v[e] = values[half * 8 + e][16 * i + c];
             acc[i] = mma(v, p, acc[i] * alpha);
+            if (sealed)
+                for (int e = 0; e < 8; ++e)
+                    acc[i][e] = fmaf(mass, vmean[16 * i + half * 8 + e], acc[i][e]);
         }
         __syncthreads();
     }
