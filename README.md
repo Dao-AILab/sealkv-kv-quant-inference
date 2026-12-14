@@ -1,17 +1,19 @@
 # SealKV: Accurate Low-Bit KV Compression for Faster LLM Inference
 
-**Paper:** [arXiv:2612.02036](https://arxiv.org/abs/2612.02036)
+[Paper](https://arxiv.org/abs/2612.02036) · [NVIDIA setup](#nvidia-h100-cuda) · [AMD setup](#amd-radeon-ai-pro-r9700-rocm) · [Results](#results)
 
-**With Computed Permutation Trellis Coding (CPTC), SealKV brings 3.5x KV cache cut and lossless performance not only on GPUs but also upcoming Trainium4 🔥🔥**
+SealKV uses Computed Permutation Trellis Coding (CPTC) to compress the KV cache.
+Its fused CUDA and HIP attention kernels read 2- to 4-bit codes directly, so vLLM can serve more requests
+on a single GPU.
+
+**At 64K context, SealKV delivers up to 3.44× BF16 decode throughput on NVIDIA H100 and
+[2.93× on AMD Radeon AI PRO R9700](#amd-radeon-ai-pro-r9700).** Both results use Qwen3-8B with K2V2
+and compare each cache at its own batch size.
 
 ![SealKV serving 16 concurrent requests where BF16 fits 4](assets/serving_demo.gif)
 
-*Qwen3-8B with 64K-token prompts on one H100, replayed at recorded speed. BF16 fits 4 requests; SealKV K4V4
-fits 16 and generates 2.9x the tokens in the same 20 seconds. [Full-resolution video](assets/serving_demo.mp4).*
-
-SealKV compresses the key-value (KV) cache of decoder LLMs to 2-4 bits per value without any calibration, and
-makes decoding faster, not just smaller. It ships fused CUDA attention kernels that read the compressed cache
-directly and a vLLM 0.16 plugin, so you can serve a model with it end to end.
+*Qwen3-8B with 64K-token prompts on one H100, replayed at recorded speed. BF16 fits 4 requests. SealKV K4V4
+fits 16 and generates 2.9× the tokens in the same 20 seconds. [Full-resolution video](assets/serving_demo.mp4).*
 
 ![SealKV overview, accuracy and throughput](assets/intro_win.png)
 
@@ -22,15 +24,12 @@ end-to-end decode throughput at 64K context.*
 - **Lossless at 3 and 4 bits, best at 2 bits.** K3V3, K4V2 and K4V4 stay within 0.7 points of BF16 on a
   six-task mean (reasoning, coding, retrieval) for Qwen3-4B, -8B and -14B. K2V2 cuts KV memory 6.6x and is
   the most accurate two-bit method we evaluated.
-- **Faster serving.** In vLLM on one H100, peak decode throughput at 64K context is 2.81x BF16 at 4 bits and
-  3.44x at 2 bits.
+- **Native vLLM support.** Serve K4V4, K4V2 and K2V2 with the vLLM 0.16 plugin on NVIDIA H100 (CUDA)
+  or AMD Radeon AI PRO R9700 (ROCm).
 - **No calibration.** Nothing is fitted to the model or the data.
 
-`KxVy` names a setting by its payload widths: `x` bits per key value, `y` bits per value value. Reported
-bits/value include scales and block-mean metadata (K4V4 = 4.41, K4V2 and K3V3 = 3.41, K2V2 = 2.41).
-
-On Radeon AI PRO R9700 (gfx1201), the native HIP backend supports K4V4, K4V2 and K2V2.
-See the [ROCm setup and serving guide](scripts/rocm/README.md) and [R9700 throughput measurements](efficiency/radeon-r9700.md).
+`KxVy` uses `x` bits per key element and `y` bits per value element. Including scales and block means,
+K4V4 uses 4.41 bits per element, K4V2 and K3V3 use 3.41, and K2V2 uses 2.41.
 
 ## How it works
 
@@ -41,8 +40,8 @@ a block's tokens have arrived.
 1. **Rotate and center.** Keys and values are rotated with a randomized Hadamard transform (RHT). Rotation
    spreads outlier channels but cannot remove a per-channel offset that neighboring tokens share, so each sealed
    block subtracts its per-channel mean once (block-mean subtraction, BMS) and scales each token.
-2. **Trellis-code the rest.** The residual is coded with CPTC, a trellis code: a Viterbi search picks the
-   bitstream for a whole 128-value token jointly, and each value is read from a short window of that bitstream.
+2. **Trellis-code the rest.** CPTC uses a Viterbi search to select one bitstream for all 128 values
+   of a token in a head. Each value is read from a short window of that bitstream.
    A short window (L = 10) keeps the search cheap enough to run online and the codebook small enough to live
    on chip.
 3. **Attend without decompressing.** The fused kernel reconstructs values in registers inside attention, adds
@@ -50,8 +49,20 @@ a block's tokens have arrived.
 
 ## Installation
 
-CUDA requirements: one NVIDIA H100 (`sm_90a`) for the kernels, encoders and vLLM plugin; CUDA 12.8 with a host
-compiler no newer than g++-14; Python 3.12 (installed by `uv`). The codec reference and the graders run on a CPU.
+### AMD Radeon AI PRO R9700 (ROCm)
+
+On Linux, SealKV selects native HIP by default on the R9700 (`gfx1201`). The backend supports BF16 weights,
+128-dimensional attention heads and 1–8 query heads per KV head. It handles encoding, cache writes during
+prefill, incremental sealing and decode attention for K4V4, K4V2 and K2V2.
+
+Follow the [ROCm build and test guide](scripts/rocm/README.md#build-and-test), then
+[serve a model on the R9700](scripts/rocm/README.md#serve-a-model). The guide includes the tested ROCm stack
+and the environment variables needed to run vLLM.
+
+### NVIDIA H100 (CUDA)
+
+Use an H100 (`sm_90a`), CUDA 12.8 and a host compiler no newer than g++-14. `uv` installs Python 3.12.
+The codec reference and the graders run on a CPU.
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh                                   # if uv is not installed
@@ -69,7 +80,8 @@ for every flag.
 
 ## Quick start
 
-Serve Qwen3-8B with a SealKV cache and send a request:
+On the H100, serve Qwen3-8B with a SealKV cache and send a request. For AMD, use the
+[R9700 serving example](scripts/rocm/README.md#serve-a-model).
 
 ```bash
 python -m sealkv_vllm.serve --kv sealkv --model Qwen/Qwen3-8B \
@@ -135,6 +147,8 @@ all three benchmarks.
 
 ### Kernel and serving speed
 
+#### NVIDIA H100
+
 ![Kernel and serving speedups on H100](assets/results_efficiency.png)
 
 *Qwen3-8B on one H100. (a, b) Attention speedup over BF16 FlashAttention-3; hatched bars project FA3 where the
@@ -145,6 +159,29 @@ At batch 32 the fused kernels are 2.1-2.3x faster than BF16 FlashAttention-3 at 
 16K to 1M. Served end to end in vLLM, peak decode throughput relative to BF16 is 2.35 / 2.47 / 2.81x (K4V4),
 2.53 / 2.92 / 3.08x (K4V2) and 2.65 / 3.10 / 3.44x (K2V2) at 16K / 32K / 64K context.
 
+#### AMD Radeon AI PRO R9700
+
+At 64K context, a single R9700 served **five concurrent requests with K2V2** where BF16 fit one.
+Aggregate decode throughput rose from **23.11 to 67.79 tokens/s**.
+
+The table shows Qwen3-8B in vLLM 0.16 with BF16 weights. Each row uses the batch size selected by the
+throughput sweep, shown in parentheses. Speedups compare against BF16 on the same GPU at the same context length.
+
+| KV cache | 16K tok/s (batch) | vs BF16 | 64K tok/s (batch) | vs BF16 |
+|---|---:|---:|---:|---:|
+| BF16 | 119.72 (6) | 1.00× | 23.11 (1) | 1.00× |
+| K4V4 | 227.63 (19) | 1.90× | 36.96 (2) | 1.60× |
+| K4V2 | 264.73 (24) | 2.21× | 50.83 (3) | 2.20× |
+| K2V2 | 280.66 (34) | **2.34×** | 67.79 (5) | **2.93×** |
+
+The gains come mainly from serving more requests at once. At batch one, SealKV reached 0.93–0.94× BF16
+throughput at 16K and 1.01–1.07× at 64K. The benchmark isolates decode by comparing 104- and 616-token
+generations, excluding prefill.
+
+[Benchmark method and reproduction commands](efficiency/radeon-r9700.md#decode-throughput-after-the-correction) ·
+[Raw timings](efficiency/serving/results/radeon-r9700-grouped-fix.csv) ·
+[WikiText-2 quality](efficiency/radeon-r9700.md#wikitext-2-after-the-correction)
+
 ## Reproducing the results
 
 | What | Where |
@@ -153,7 +190,8 @@ At batch 32 the fused kernels are 2.1-2.3x faster than BF16 FlashAttention-3 at 
 | KL divergence on WikiText-2 | [benchmarks/kld](benchmarks/kld/README.md) |
 | SWE-bench Verified, τ²-bench | [agentic](agentic/README.md) |
 | GPT-OSS, LongBench, RULER | [benchmarks](benchmarks/README.md) |
-| Kernel speed, serving throughput, prefill | [efficiency](efficiency/README.md) |
+| NVIDIA kernel speed, serving throughput, prefill | [efficiency](efficiency/README.md) |
+| AMD R9700 decode throughput and quality | [R9700 benchmarks](efficiency/radeon-r9700.md) |
 
 ## Repository layout
 
