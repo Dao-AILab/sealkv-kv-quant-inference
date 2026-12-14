@@ -1,0 +1,27 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+index 0000b6d..e6442dc 100644
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -13,7 +13,8 @@ cmake_minimum_required(VERSION 3.26)
+ # cmake --install . --component _C
+ project(vllm_extensions LANGUAGES CXX)
+
+-set(CMAKE_CXX_STANDARD 17)
++set(CMAKE_CXX_STANDARD 20)
++set(CMAKE_HIP_STANDARD 20)
+ set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+
+diff --git a/csrc/quantization/gptq/compat.cuh b/csrc/quantization/gptq/compat.cuh
+index 1b3fb3d..c231e67 100644
+--- a/csrc/quantization/gptq/compat.cuh
++++ b/csrc/quantization/gptq/compat.cuh
+@@ -43,7 +43,7 @@ __device__ __forceinline__ void atomicAdd_half2(half2* address, half2 val) {
+
+ //
+
+-#if defined(__CUDA_ARCH__) || defined(USE_ROCM)
++#if (defined(__CUDA_ARCH__) || defined(USE_ROCM)) && !(defined(USE_ROCM) && HIP_VERSION >= 71600000)
+   #if __CUDA_ARCH__ < 700 || defined(USE_ROCM)
+
+ __device__ __forceinline__ void atomicAdd(half* address, half val) {

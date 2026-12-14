@@ -29,6 +29,9 @@ end-to-end decode throughput at 64K context.*
 `KxVy` names a setting by its payload widths: `x` bits per key value, `y` bits per value value. Reported
 bits/value include scales and block-mean metadata (K4V4 = 4.41, K4V2 and K3V3 = 3.41, K2V2 = 2.41).
 
+On Radeon AI PRO R9700 (gfx1201), the native HIP backend supports K4V4, K4V2 and K2V2.
+See the [ROCm setup and serving guide](scripts/rocm/README.md) and [R9700 throughput measurements](efficiency/radeon-r9700.md).
+
 ## How it works
 
 Each attention head's cache has three regions: the first 128 tokens (sink) and the most recent 256 tokens
@@ -47,7 +50,7 @@ a block's tokens have arrived.
 
 ## Installation
 
-Requirements: one NVIDIA H100 (`sm_90a`) for the kernels, encoders and vLLM plugin; CUDA 12.8 with a host
+CUDA requirements: one NVIDIA H100 (`sm_90a`) for the kernels, encoders and vLLM plugin; CUDA 12.8 with a host
 compiler no newer than g++-14; Python 3.12 (installed by `uv`). The codec reference and the graders run on a CPU.
 
 ```bash
@@ -157,7 +160,7 @@ At batch 32 the fused kernels are 2.1-2.3x faster than BF16 FlashAttention-3 at 
 | Folder | Contents |
 |---|---|
 | `sealkv/` | Codec: rotation, codebook, block mean, packing, trellis search, bit accounting |
-| `sealkv/csrc/`, `sealkv/kernels/` | Fused decode-attention kernels and prefill Viterbi encoders (CUDA) |
+| `sealkv/csrc/`, `sealkv/kernels/` | Fused decode-attention kernels and prefill Viterbi encoders (CUDA and Radeon gfx1201) |
 | `sealkv_vllm/` | vLLM 0.16 plugin and `serve` wrapper |
 | `sealkv_hf/` | Simulated (fake-quant) quantizer in PyTorch for quick algorithm experiments |
 | `benchmarks/` | Accuracy benchmarks: reasoning, retrieval, LongBench, GPT-OSS, KL divergence |

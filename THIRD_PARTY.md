@@ -20,11 +20,13 @@ checkout), fetched (downloaded by a script at a pinned version; nothing of it is
 | GPQA prompt template | github.com/openai/simple-evals | not pinned | MIT | derived | listed in the file header | `benchmarks/graders/gpqa.py` |
 | attention forward bodies of `Qwen3Attention`, `Qwen3MoeAttention` and GPT-OSS `OAIAttention` | github.com/vllm-project/vllm | v0.16.0 | Apache-2.0 | derived | changed to apply the `sealkv_hf` simulated KV-cache quantizer; listed in the file headers | `sealkv_hf/vllm_stream.py`, `sealkv_hf/gptoss_hook.py` |
 | tau2-bench judge-configuration patch | github.com/sierra-research/tau2-bench | fc0055dc4e0a316c3f83133267fbd6faaa770992 (v1.0.1) | MIT | patch | reads the natural-language judge model, endpoint and key from environment variables and turns the judge's thinking mode off | `agentic/tau2/patches/` |
+| vLLM ROCm build compatibility | github.com/vllm-project/vllm | v0.16.0 | Apache-2.0 | patch | use C++20/HIP20 and the HIP 7.16 half atomic overload | `scripts/rocm/vllm-0.16.0-rocm10.patch` |
 
 ## Repositories fetched by scripts
 
 | component | upstream | version or commit | licence | fetched by |
 |---|---|---|---|---|
+| vLLM ROCm runtime | github.com/vllm-project/vllm | 89a77b10846fd96273cce78d86d2556ea582d26e (v0.16.0) | Apache-2.0 | `scripts/rocm/setup.sh` |
 | AgentStop scaffold (SWE-bench agent) | github.com/brave-experiments/AgentStop | 9625cb10d2add5d628e9bdc02538837f4f3fbf12 | MIT | `agentic/swebench/setup_agent_env.sh` |
 | SWE-bench harness | github.com/SWE-bench/SWE-bench | f7bbbb2ccdf479001d6467c9e34af59e44a840f9 (v4.1.0 plus fix #518) | MIT | `agentic/swebench/setup_agent_env.sh` |
 | tau2-bench | github.com/sierra-research/tau2-bench | fc0055dc4e0a316c3f83133267fbd6faaa770992 | MIT | `agentic/tau2/setup_tau2.sh` |

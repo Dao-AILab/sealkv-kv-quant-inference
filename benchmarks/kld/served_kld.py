@@ -97,6 +97,7 @@ def main() -> None:
                     help="tokens of each chunk prefilled as the prompt; the rest is teacher-forced decode. "
                          "128 (default) prefills only the BF16 sink, so the whole context passes through the "
                          "compressed cache as in run_kld.py")
+    ap.add_argument("--enforce-eager", action="store_true", help="Measure the eager serving path")
     ap.add_argument("--gpu-util", type=float, default=0.45)
     ap.add_argument("--out", default="outputs/served_kld")
     ap.add_argument("--tag", default="")
@@ -139,8 +140,10 @@ def main() -> None:
     kw = dict(model=a.model, dtype="bfloat16", max_model_len=mml, max_num_seqs=n,
               gpu_memory_utilization=a.gpu_util, enable_prefix_caching=False, enable_chunked_prefill=False,
               max_num_batched_tokens=max(n * PROMPT, mml) + 64,
-              compilation_config={"cudagraph_mode": "FULL_AND_PIECEWISE",
-                                  "cudagraph_capture_sizes": sorted({1, 2, 4, n})})
+              enforce_eager=a.enforce_eager)
+    if not a.enforce_eager:
+        kw["compilation_config"] = {"cudagraph_mode": "FULL_AND_PIECEWISE",
+                                    "cudagraph_capture_sizes": sorted({1, 2, 4, n})}
     if rev:
         kw.update(revision=rev, tokenizer_revision=rev)
     if plugin:
@@ -192,7 +195,7 @@ def main() -> None:
 
     os.makedirs(a.out, exist_ok=True)
     res = dict(arm=a.arm, model=a.model, revision=rev, n_chunks=len(per_chunk) if a.ref else a.n_chunks,
-               batch=n, prompt=PROMPT, scored_positions=f"{FIRST}-{N_CTX - 2}", engine="vllm-0.16 in-process, cuda graphs",
+               batch=n, prompt=PROMPT, scored_positions=f"{FIRST}-{N_CTX - 2}", engine="vllm-0.16 in-process, " + ("eager" if a.enforce_eager else "graphs"),
                plugin=int(plugin), gpu=torch.cuda.get_device_name(0), wall_s=time.time() - t_all,
                env={k: v for k, v in os.environ.items() if k.startswith("SEALKV_")})
     if a.ref:

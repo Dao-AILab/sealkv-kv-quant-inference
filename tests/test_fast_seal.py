@@ -13,7 +13,7 @@ from __future__ import annotations
 import pytest
 import torch
 
-pytestmark = pytest.mark.vllm
+pytestmark = [pytest.mark.vllm, pytest.mark.radeon]
 
 from sealkv_vllm import backend as B      # noqa: E402
 

@@ -164,6 +164,7 @@ def main():
     ap.add_argument("--yarn-factor", type=float, default=None,
                     help="YaRN rope-scaling factor; unset = no patch (env fallback: SW_ROPE_YARN; protocol uses 4.0 at 64K)")
     ap.add_argument("--gpu-util", type=float, default=None, help="gpu_memory_utilization (env fallback: SW_UTIL; default 0.93)")
+    ap.add_argument("--bf16-cache-blocks", type=int, help="Replay a measured BF16 KV pool budget in 16-token blocks")
     ap.add_argument("--eager", action="store_true", default=None, help="force enforce_eager=True (env fallback: OWN_EAGER)")
     ap.add_argument("--attention-off", action="store_true", default=None,
                     help="timing-only 'rest' leg with attention removed (env fallback: SEALKV_ATTN_OFF)")
@@ -176,9 +177,17 @@ def main():
                     help="override the pinned snapshot revision for --model (default: the pin in "
                          "benchmarks/qwen3_tasks/workers/_engine.py, if any)")
     ap.add_argument("--dry-run", action="store_true", help="print the resolved environment and vLLM kwargs, then exit")
+    ap.add_argument("--audit-residency", action="store_true",
+                    help="Require full concurrent decode and zero scheduler preemptions, also time 64 output tokens")
+    ap.add_argument("--capacity-only", action="store_true", help="Run only the resident-batch check")
+    ap.add_argument("--e2e-reps", type=int, default=1, help="Warm full-prompt 64-token generations in capacity-only mode")
     a = ap.parse_args()
+    if a.e2e_reps < 1:
+        ap.error("--e2e-reps must be positive")
 
     plugin = a.plugin if a.plugin is not None else _flag("SEALKV_OWN", "1")
+    if a.bf16_cache_blocks is not None and (plugin or a.bf16_cache_blocks < 1):
+        ap.error("--bf16-cache-blocks requires --no-plugin and a positive block count")
     kbits = a.kbits or int(os.environ.get("SEALKV_KBITS", "4"))
     vbits = a.vbits or int(os.environ.get("SEALKV_VBITS", "4"))
     prompt_tok = a.prompt_tokens or int(os.environ.get("SW_PROMPT_TOK", "15768"))
@@ -233,6 +242,8 @@ def main():
     if plugin:
         kw.update(attention_backend="CUSTOM", kv_cache_dtype="sealkv",
                   num_gpu_blocks_override=need_blocks + 256)
+    elif a.bf16_cache_blocks is not None:
+        kw.update(block_size=16, num_gpu_blocks_override=a.bf16_cache_blocks)
 
     with ClockSampler(gpu_visible) as clk:
         llm = LLM(**kw)
@@ -253,19 +264,100 @@ def main():
                 pass
         cap_ok = int(nb is None or nb >= need_blocks)
 
+        audit = {"full_steps": 0, "preemptions": 0, "max_active": 0}
+        strict = a.audit_residency or a.capacity_only
+        full_durations = []
+        previous_full = None
+        if strict:
+            scheduler = llm.llm_engine.engine_core.engine_core.scheduler
+            schedule = scheduler.schedule
+
+            def observed_schedule():
+                nonlocal previous_full
+                now = time.perf_counter()
+                reply = schedule()
+                steps = reply.num_scheduled_tokens
+                audit["preemptions"] += len(reply.preempted_req_ids or ())
+                audit["max_active"] = max(audit["max_active"], len(steps))
+                if len(steps) == N and all(value == 1 for value in steps.values()):
+                    audit["full_steps"] += 1
+                    if plugin and audit["full_steps"] == 4 and "live_slots" not in audit:
+                        from sealkv_vllm import backend as seal_backend
+                        pool, = seal_backend._POOL.values()
+                        live = sorted(pool.key2slot.values())
+                        if len(set(live)) != N or pool.dummy in live:
+                            raise RuntimeError(f"RESIDENCY_LIMIT logical slots {live}, requested {N}")
+                        audit["live_slots"] = live
+                        audit["pool_capacity"] = pool.SM
+                    if previous_full is not None:
+                        full_durations.append(now - previous_full)
+                    previous_full = now
+                else:
+                    previous_full = None
+                return reply
+
+            scheduler.schedule = observed_schedule
+            # The scheduler can serialize excess requests and still return valid outputs.
+            # Reject a known capacity miss before timing an entire recomputed batch.
+            actual_blocks = N * math.ceil((nt + G) / 16)
+            if nb is None or nb < actual_blocks:
+                raise RuntimeError(f"RESIDENCY_LIMIT available_blocks={nb} needed={actual_blocks}")
+        elapsed64 = []
+        if strict:
+            # Compile and load native operators before the 64-token end-to-end measurement.
+            llm.generate([{"prompt_token_ids": tok.encode(prompt)[:512]}] * N,
+                         SamplingParams(max_tokens=2, temperature=0., ignore_eos=True), use_tqdm=False)
+            audit.update(full_steps=0, preemptions=0, max_active=0)
+            previous_full = None
+            full_durations.clear()
+            def generate64():
+                before = audit["full_steps"]
+                start = time.perf_counter()
+                observed = llm.generate([prompt] * N, SamplingParams(max_tokens=64, temperature=0., ignore_eos=True),
+                                        use_tqdm=False)
+                elapsed = time.perf_counter() - start
+                if len(observed) != N or any(len(x.outputs[0].token_ids) != 64 for x in observed):
+                    raise RuntimeError("Incomplete 64-token generation")
+                if audit["full_steps"] == before or audit["preemptions"]:
+                    raise RuntimeError(f"RESIDENCY_LIMIT {audit}")
+                return elapsed
+            first64 = generate64()
+            screening_steps = full_durations[2:-2] or full_durations
+            audit["screen_steady_ms"] = [t * 1000 for t in screening_steps]
+            audit["screen_tokps"] = N / statistics.median(screening_steps) if screening_steps else None
+            if a.capacity_only:
+                elapsed64 = [generate64() for _ in range(a.e2e_reps)] if a.e2e_reps > 1 else [first64]
+                print("CAPACITY " + json.dumps(dict(N=N, prompt=nt, audit=audit, seconds=elapsed64, first64=first64,
+                                                    peak_allocated_bytes=torch.cuda.max_memory_allocated(),
+                                                    peak_reserved_bytes=torch.cuda.max_memory_reserved(),
+                                                    num_gpu_blocks=nb, need_blocks=actual_blocks)))
+                return
         spB = SamplingParams(max_tokens=GBASE, temperature=0.0, ignore_eos=True)
         spG = SamplingParams(max_tokens=G, temperature=0.0, ignore_eos=True)
-        llm.generate([prompt] * N, SamplingParams(max_tokens=2, temperature=0.0, ignore_eos=True))
+        if not strict:
+            llm.generate([prompt] * N, SamplingParams(max_tokens=2, temperature=0.0, ignore_eos=True))
         tb, tg, txt = [], [], ""
-        for _ in range(a.reps):
-            t0 = time.time(); ob = llm.generate([prompt] * N, spB); t1 = time.time()
-            og = llm.generate([prompt] * N, spG); t2 = time.time()
+        for rep in range(a.reps):
+            order = ((spB, tb), (spG, tg)) if rep % 2 == 0 else ((spG, tg), (spB, tb))
+            legs = {}
+            for sampling, samples in order:
+                start = time.perf_counter()
+                before = audit["full_steps"]
+                leg = llm.generate([prompt] * N, sampling, use_tqdm=False)
+                samples.append(time.perf_counter() - start)
+                legs[sampling.max_tokens] = leg
+                if strict and (audit["full_steps"] == before or audit["preemptions"]):
+                    raise RuntimeError(f"RESIDENCY_LIMIT {audit}")
+            ob, og = legs[GBASE], legs[G]
             for o, want in ((ob, GBASE), (og, G)):
                 bad = [len(x.outputs[0].token_ids) for x in o if len(x.outputs[0].token_ids) != want]
-                assert not bad, f"token-count mismatch: wanted {want}, got {bad[:4]}"
-            tb.append(t1 - t0); tg.append(t2 - t1)
+                assert len(o) == N and not bad, f"token-count mismatch: wanted {N} x {want}, got {bad[:4]}"
             txt = og[0].outputs[0].text[:80]
+            if strict:
+                elapsed64.append(generate64())
     clk_min, clk_med = clk.stats()
+    if plugin and torch.version.hip:
+        from sealkv.kernels.native_hip import backend
 
     dec = (statistics.median(tg) - statistics.median(tb)) / GEN
     paired = sorted((g - b) / GEN * 1e3 for g, b in zip(tg, tb))
@@ -278,15 +370,19 @@ def main():
         own=int(plugin), eager=int(eager), attention_off=int(attn_off),
         N=N, S=S, prompt=nt, gbase=GBASE, gen=GEN, reps=a.reps,
         decode_ms=dec * 1e3, tokps=N / dec,
-        decode_ms_paired=dec_paired, paired_ms=paired,
+        decode_ms_paired=dec_paired, tokps_paired=1000*N/dec_paired, paired_ms=paired,
         paired_spread_ms=(paired[-1] - paired[0]) if len(paired) > 1 else 0.0,
         t_base_s=tb, t_long_s=tg,
         kv_bytes_per_step=(ours_B if plugin else dense_B),
         kv_read_TBps=(ours_B if plugin else dense_B) / dec / 1e12,
         dense_equiv_TBps=dense_B / dec / 1e12,
-        num_gpu_blocks=nb, need_blocks=need_blocks, capacity_ok=cap_ok,
+        num_gpu_blocks=nb, need_blocks=need_blocks, capacity_ok=cap_ok, bf16_blocks_override=a.bf16_cache_blocks,
         mem_used_MiB=mem_after_init, mem_peak_MiB=smi_mem(gpu_visible), text=txt,
-        mem_frac=util, decode_backend="fa3", yarn_factor=(yarn or 1.0),
+        mem_frac=util, audit=audit if strict else None, seconds_64=elapsed64,
+        first64=first64 if strict else None, peak_allocated_bytes=torch.cuda.max_memory_allocated(),
+        peak_reserved_bytes=torch.cuda.max_memory_reserved(),
+        decode_backend=(backend() if plugin else "vllm")
+                       if torch.version.hip else "fa3", yarn_factor=(yarn or 1.0),
         clk_min=clk_min, clk_med=clk_med, **pm)))
 
 

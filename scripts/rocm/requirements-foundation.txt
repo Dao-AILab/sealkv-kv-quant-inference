@@ -1,0 +1,43 @@
+# Build and framework for the gfx1201 / ROCm 10.1 environment.
+torch==2.14.0+rocm10.1.0
+triton==3.8.0
+cmake==4.5.1
+ninja
+pybind11==3.1.0
+setuptools==80.10.2
+setuptools-scm==10.3.4
+wheel
+
+# Qwen tokenization, vLLM engine and attention/quantization plugin imports.
+numpy==2.2.6
+transformers==4.57.6
+sentencepiece==0.2.3
+blake3==1.0.12
+cachetools==8.0.5
+cbor2==6.3.0
+cloudpickle==3.1.3
+compressed-tensors==0.13.0
+depyf==0.20.0
+msgspec==0.23.0
+mistral_common[image]==1.13.1
+openai-harmony==0.0.8
+opencv-python-headless==5.1.0.95
+psutil==7.2.2
+py-cpuinfo==9.0.0
+pybase64==1.5.2
+python-json-logger==4.2.0
+setproctitle==1.3.8
+tiktoken==0.14.0
+llguidance==1.3.0
+lm-format-enforcer==0.11.3
+outlines_core==0.2.11
+xgrammar==0.1.29
+diskcache==5.6.3
+
+# Imports from vLLM 0.16's OpenAI-compatible API server.
+aiohttp==3.14.5
+ijson==3.6.0
+model-hosting-container-standards==0.1.16
+prometheus-fastapi-instrumentator==8.1.1
+uvloop==0.24.0
+watchfiles==1.3.0

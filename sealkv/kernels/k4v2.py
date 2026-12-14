@@ -37,6 +37,9 @@ _num_sms = None
 
 
 def module():
+    if torch.version.hip:
+        from . import radeon
+        return radeon
     global _mod, _base_checked
     _env.check_reduce_wide()
     if _mod is None:
@@ -67,6 +70,9 @@ def num_warps(cfg=None) -> int:
 
 
 def alloc_workspace(B, Hkv, R, cfg=None, device=None):
+    if torch.version.hip:
+        from . import radeon
+        return radeon.alloc_workspace(B, Hkv, R, device)
     W = num_warps(cfg)
     dev = device if device is not None else torch.cuda.current_device()
     op = torch.empty((2 * W, R, 128), dtype=torch.float32, device=dev)
@@ -100,6 +106,10 @@ def sealkv_k4v2_decode(q, kh, vh, kc, ks, vc, vs, kt, vt, mean, codebook,
                        slot_map=None):
     """Same signature and semantics as ``sealkv.kernels.k4v4.sealkv_decode``; the only
     difference is that ``vc`` is ``[B, Hkv, SM_alloc, 8]`` (2-bit V codes)."""
+    if torch.version.hip:
+        from . import radeon
+        return radeon.decode(q, kh, vh, kc, ks, vc, vs, kt, vt, mean, codebook,
+                             sm_scale, balanced, out, seqlen, seq_lens, op, lse, slot_map)
     B, Hq, D = q.shape
     _, Hkv, SM_alloc, NW = kc.shape
     assert NW * 8 == D == 128

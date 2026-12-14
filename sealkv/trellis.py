@@ -6,12 +6,13 @@ Backends:
                      T = 128. Always the ``ctx=64`` search; ``SEALKV_ENC_CTX`` does not apply.
                      No host synchronization and no allocation outside the caching allocator,
                      so it is safe inside a captured CUDA graph.
+  * ``hip``       -- the gfx1201 HIP encoders with the same row format and exact ctx=64 search.
   * ``triton``    -- a Triton encoder from ``sealkv._vendor.cptc_trellis``. This release does
                      not ship it, so this backend is never eligible.
   * ``reference`` -- :mod:`sealkv.trellis_ref`, an exact tail-biting Viterbi in pure PyTorch.
                      Runs on CPU or CUDA, any K in 1..8.
 
-``auto`` (the default) picks ``cuda`` when eligible, else ``triton`` when installed, else
+``auto`` (the default) picks the eligible native CUDA or HIP encoder, else ``triton`` when installed, else
 ``reference``. ``SEALKV_TRELLIS_BACKEND`` or the ``backend`` argument overrides the choice; an
 explicit choice that is not eligible for the given (K, T, device) raises.
 """
@@ -25,7 +26,7 @@ import torch
 
 from . import trellis_ref
 
-_BACKENDS = ("cuda", "triton", "reference")
+_BACKENDS = ("cuda", "hip", "triton", "reference")
 _CUDA_ELIGIBLE = {(2, 128), (4, 128)}
 _last_backend: dict = {}
 _fp16_cb_cache: dict = {}
@@ -61,11 +62,15 @@ def _cuda_encoders():
 
 
 def _eligible(backend: str, W: torch.Tensor, K: int, T: int) -> Tuple[bool, str]:
-    if backend == "cuda":
+    if backend in ("cuda", "hip"):
+        if (backend == "hip") != bool(torch.version.hip):
+            return False, f"{backend} backend is unavailable in this PyTorch build"
         if not W.is_cuda:
-            return False, "cuda backend needs a CUDA tensor"
+            return False, f"{backend} backend needs a GPU tensor"
+        if backend == "hip" and torch.cuda.get_device_properties(W.device).gcnArchName.split(":")[0] != "gfx1201":
+            return False, "hip encoder requires gfx1201"
         if (K, T) not in _CUDA_ELIGIBLE:
-            return False, f"cuda backend only supports (K, T) in {sorted(_CUDA_ELIGIBLE)}"
+            return False, f"{backend} backend only supports (K, T) in {sorted(_CUDA_ELIGIBLE)}"
         if _cuda_encoders() is None:
             return False, "sealkv.kernels.encoders is not available (import failed)"
         return True, ""
@@ -81,7 +86,7 @@ def _eligible(backend: str, W: torch.Tensor, K: int, T: int) -> Tuple[bool, str]
 
 
 def _pick_auto(W: torch.Tensor, K: int, T: int) -> str:
-    for backend in ("cuda", "triton"):
+    for backend in ("hip" if torch.version.hip else "cuda", "triton"):
         ok, _ = _eligible(backend, W, K, T)
         if ok:
             return backend
@@ -104,7 +109,7 @@ def quantize(W_fp16: torch.Tensor, codebook_fp16: torch.Tensor, K: int, T: int,
 
     orig_shape = W_fp16.shape
     Wf = W_fp16.reshape(-1, T)
-    if chosen == "cuda":
+    if chosen in ("cuda", "hip"):
         encoders = _cuda_encoders()
         fn = encoders.viterbi_encode if K == 4 else encoders.viterbi2_encode
         sym = fn(Wf.to(torch.float16).contiguous(), _fp16_codebook(codebook_fp16))

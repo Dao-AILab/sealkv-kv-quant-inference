@@ -66,6 +66,8 @@ reports the one-pass encoders' residual MSE relative to the exact encoder.
 
 ## Results
 
+The [Radeon AI PRO R9700 report](radeon-r9700.md) includes 16K and 64K results, per-repetition wall times and reproduction commands.
+
 From the paper, Qwen3-8B on one H100. At batch 32 the fused kernels are 2.11-2.31x faster than BF16
 FlashAttention-3 at 4K context and 2.53-2.89x from 16K to 1M. Peak decode throughput relative to BF16:
 

@@ -10,9 +10,12 @@ turns the check off.
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import shutil
 import subprocess
+import sys
+import tempfile
 from pathlib import Path
 from typing import Sequence
 
@@ -123,6 +126,36 @@ def load_extension(name: str, sources: Sequence[str], defs_env: str):
     ``SEALKV_K4V4_DEFS="-DSEALKV_ONLY_DEFAULT_CFG"`` for a single-instantiation debug build.
     ``SEALKV_BUILD_VERBOSE=1`` prints the full JIT build log.
     """
+    if torch.version.hip:
+        arch = torch.cuda.get_device_properties(torch.cuda.current_device()).gcnArchName.split(":")[0]
+        if arch != "gfx1201":
+            raise RuntimeError(f"SealKV HIP encoders require gfx1201, found {arch}")
+        if name not in {"sealkv_encode_k4", "sealkv_encode_2bit"}:
+            raise ValueError(f"{name} uses the Triton decoder on Radeon")
+        # hipify emits a sibling .hip file. Give it an immutable copy outside
+        # the package so a read-only installation can be shared by workers.
+        source = Path(sources[0])
+        # Translate the shared intrinsics along with the translation unit.
+        # hipify's header discovery otherwise depends on the caller's cwd.
+        header = source.with_name("encoder_intrinsics.h").read_bytes()
+        content = source.read_bytes().replace(b'#include "encoder_intrinsics.h"', header)
+        defs = os.environ.get(defs_env, "").split()
+        digest = hashlib.sha256(content)
+        for flag in defs:
+            digest.update(b"\0" + flag.encode())
+        build_dir = Path(cache_dir(name)) / (
+            f"{sys.implementation.cache_tag}-{torch.__version__}-{torch.version.hip}-{arch}"
+        ) / digest.hexdigest()[:16]
+        build_dir.mkdir(parents=True, exist_ok=True)
+        staged = build_dir / source.name
+        if not staged.exists():
+            with tempfile.NamedTemporaryFile(dir=build_dir, delete=False) as f:
+                f.write(content)
+            os.replace(f.name, staged)
+        return load(name=name, sources=[str(staged)], build_directory=str(build_dir),
+                    extra_cuda_cflags=["-O3", f"--offload-arch={arch}", "-ffp-contract=off",
+                                       *defs],
+                    verbose=_env.flag("SEALKV_BUILD_VERBOSE", False))
     if os.environ.get("SEALKV_SKIP_CUDA_CHECK") != "1":   # B300 (sm_103): nvcc 12.9 vs torch cu128
         _check_matching_cuda()
     ccbin = resolve_ccbin()

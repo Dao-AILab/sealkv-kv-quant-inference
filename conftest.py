@@ -17,6 +17,8 @@ import os
 import pytest
 
 MARKERS = {
+    "radeon": "also exercised on ROCm gfx1201",
+    "hopper": "requires the NVIDIA kernel or its exact floating-point digest",
     "cpu": "runs without a GPU and without NVIDIA libraries",
     "gpu": "needs one H100 (sm_90a) and nvcc 12.8",
     "vllm": "needs vLLM 0.16 importable, and a GPU unless marked vllm(gpu=False)",
@@ -115,6 +117,14 @@ def pytest_runtest_setup(item):
             pytest.skip(reason)
     needs_gpu = (item.get_closest_marker("gpu") is not None or item.get_closest_marker("live") is not None or
                  (vllm_mark is not None and vllm_mark.kwargs.get("gpu", True)))
+    if needs_gpu and item.get_closest_marker("radeon"):
+        import torch
+        if torch.version.hip and torch.cuda.is_available():
+            arch = torch.cuda.get_device_properties(0).gcnArchName.split(":")[0]
+            if arch == "gfx1201":
+                if item.get_closest_marker("hopper"):
+                    pytest.skip("Hopper configuration or floating-point digest")
+                return
     if needs_gpu:
         reason = _sm90_reason()
         if reason:

@@ -16,6 +16,8 @@
 
 namespace {
 
+#include "encoder_intrinsics.h"
+
 constexpr int T = 128, SR = 256, ENT = SR * 2, DECB = 64;
 constexpr int WARP_SMEM = 2 * ENT + T * DECB + T * 2 + T;    // 2 metric buffers + decisions + W row + states: 9600 B
 // metric layout: state s at half index L(s) = 4 * (s & 63) + (s >> 6).
@@ -47,11 +49,11 @@ __device__ __forceinline__ void fstep2(const unsigned char* __restrict__ Ain, un
             const __half2 a = (p & 1) ? __high2half2(u2h(ap)) : __low2half2(u2h(ap));
             c[p] = __hfma2(d, d, a);
         }
-        const __half2 m01 = __hmin2(c[0], c[1]), m23 = __hmin2(c[2], c[3]);
-        const uint32_t i01 = __hlt2_mask(c[1], c[0]) & 0x00010001u;
-        const uint32_t i23 = (__hlt2_mask(c[3], c[2]) & 0x00010001u) | 0x00020002u;
-        const uint32_t lt = __hlt2_mask(m23, m01);
-        mj[j] = __hmin2(m01, m23);
+        const __half2 m01 = row_min2(c[0], c[1]), m23 = row_min2(c[2], c[3]);
+        const uint32_t i01 = row_lt_mask(c[1], c[0]) & 0x00010001u;
+        const uint32_t i23 = (row_lt_mask(c[3], c[2]) & 0x00010001u) | 0x00020002u;
+        const uint32_t lt = row_lt_mask(m23, m01);
+        mj[j] = row_min2(m01, m23);
         ij[j] = (lt & i23) | (~lt & i01);
     }
     // new metrics: state i = 2g (low halves) -> 4 halves j = 0..3 at L = 4 (4 m0 + 2g) + j; i = 2g+1 (high halves) next
@@ -104,11 +106,11 @@ viterbi2_kernel(const __half* __restrict__ W, const float* __restrict__ X, const
             const float sd = STD[row];
             const float sf = 2.0f / sd;
             const float4 v = reinterpret_cast<const float4*>(X + static_cast<size_t>(row) * T)[lane];
-            __half2 lo = __halves2half2(__float2half_rn(v.x * sf), __float2half_rn(v.y * sf));
-            __half2 hi = __halves2half2(__float2half_rn(v.z * sf), __float2half_rn(v.w * sf));
+            __half2 lo = __halves2half2(row_scale_half(v.x, sf), row_scale_half(v.y, sf));
+            __half2 hi = __halves2half2(row_scale_half(v.z, sf), row_scale_half(v.w, sf));
             uint2 pk; pk.x = h2u(lo); pk.y = h2u(hi);
             reinterpret_cast<uint2*>(Wr)[lane] = pk;
-            if (lane == 0) scale_out[static_cast<size_t>(row / rin) * rout + (row % rin)] = __float2bfloat16_rn(sd / 2.0f);
+            if (lane == 0) scale_out[static_cast<size_t>(row / rin) * rout + (row % rin)] = row_bf16(sd / 2.0f);
         } else {
             reinterpret_cast<uint2*>(Wr)[lane] = reinterpret_cast<const uint2*>(W + static_cast<size_t>(row) * T)[lane];
         }
@@ -135,7 +137,7 @@ viterbi2_kernel(const __half* __restrict__ W, const float* __restrict__ X, const
                 const uint32_t k = (static_cast<uint32_t>(*reinterpret_cast<const uint16_t*>(A0 + 2 * Lpos(s))) << 16) | s;
                 best = min(best, k);
             }
-        int state = static_cast<int>(__reduce_min_sync(0xFFFFFFFFu, best) & 0xFFFFu);
+        int state = static_cast<int>(__reduce_min_sync(ROW_MASK, best) & 0xFFFFu);
         for (int t = 127; t >= 64; --t) state = back2(DEC + (t - 64) * DECB, state);
         const int mid = state;
         __syncwarp();
@@ -255,11 +257,11 @@ cva2_kernel(const __half* __restrict__ W, const float* __restrict__ X, const flo
             const float sd = STD[row];
             const float sf = 2.0f / sd;
             const float4 v = reinterpret_cast<const float4*>(X + static_cast<size_t>(row) * T)[lane];
-            __half2 lo = __halves2half2(__float2half_rn(v.x * sf), __float2half_rn(v.y * sf));
-            __half2 hi = __halves2half2(__float2half_rn(v.z * sf), __float2half_rn(v.w * sf));
+            __half2 lo = __halves2half2(row_scale_half(v.x, sf), row_scale_half(v.y, sf));
+            __half2 hi = __halves2half2(row_scale_half(v.z, sf), row_scale_half(v.w, sf));
             uint2 pk; pk.x = h2u(lo); pk.y = h2u(hi);
             reinterpret_cast<uint2*>(Wr)[lane] = pk;
-            if (lane == 0) scale_out[static_cast<size_t>(row / rin) * rout + (row % rin)] = __float2bfloat16_rn(sd / 2.0f);
+            if (lane == 0) scale_out[static_cast<size_t>(row / rin) * rout + (row % rin)] = row_bf16(sd / 2.0f);
         } else {
             reinterpret_cast<uint2*>(Wr)[lane] = reinterpret_cast<const uint2*>(W + static_cast<size_t>(row) * T)[lane];
         }
@@ -280,7 +282,7 @@ cva2_kernel(const __half* __restrict__ W, const float* __restrict__ X, const flo
                 const uint32_t kk = (static_cast<uint32_t>(*reinterpret_cast<const uint16_t*>(A0 + 2 * Lpos(s))) << 16) | s;
                 best = min(best, kk);
             }
-        int state = static_cast<int>(__reduce_min_sync(0xFFFFFFFFu, best) & 0xFFFFu);
+        int state = static_cast<int>(__reduce_min_sync(ROW_MASK, best) & 0xFFFFu);
         for (int k = 127; k >= 0; --k) state = back2(DEC + k * DECB, state);            // BT1 -> s0
         int cur = state;
         bool ok = false;
@@ -347,7 +349,9 @@ static void launch2(const __half* W, const float* X, const float* STD, const uin
     constexpr int NW = 4;
     const int smem = NW * WARP_SMEM;
     auto go = [&](auto kern) {
+#if !defined(__HIP_PLATFORM_AMD__)
         cudaFuncSetAttribute(kern, cudaFuncAttributeMaxDynamicSharedMemorySize, smem);
+#endif
         const int grid = std::min<int>((R + NW - 1) / NW, nsm * bps);
         kern<<<grid, 32 * NW, smem, c10::cuda::getCurrentCUDAStream()>>>(W, X, STD, cbw, vperm, codes, sc, R, rin, rout);
     };
