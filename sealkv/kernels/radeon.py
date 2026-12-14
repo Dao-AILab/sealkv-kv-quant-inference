@@ -75,19 +75,21 @@ def _attention(Q, KH, VH, KC, KS, VC, VS, KT, VT, Mean, CB, Length, Slots,
     for tile in range(first, last):
         start = tile * TILE
         t = start + tl.arange(0, TILE)
+        # Padding may contain NaN or Inf even when its softmax weight is zero.
+        valid = t < length
         if start < 128:
             addr = ((head * 128 + t[:, None]) * 128 + d[None, :])
-            k = tl.load(KH + addr).to(tl.float32)
-            v = tl.load(VH + addr).to(tl.float32)
+            k = tl.load(KH + addr, mask=valid[:, None], other=0.).to(tl.float32)
+            v = tl.load(VH + addr, mask=valid[:, None], other=0.).to(tl.float32)
         elif start < middle_end:
             row = head * SM + t - 128
             k = _dequant(KC, KS, Mean, CB, row, d, KB, False)
             v = _dequant(VC, VS, Mean, CB, row, d, VB, True)
         else:
             addr = ((head * 256 + ((t - 128) % 256)[:, None]) * 128 + d[None, :])
-            k = tl.load(KT + addr).to(tl.float32)
-            v = tl.load(VT + addr).to(tl.float32)
-        scores = tl.where(t < length, tl.sum(k * q[None, :], 1) * factor, -float("inf"))
+            k = tl.load(KT + addr, mask=valid[:, None], other=0.).to(tl.float32)
+            v = tl.load(VT + addr, mask=valid[:, None], other=0.).to(tl.float32)
+        scores = tl.where(valid, tl.sum(k * q[None, :], 1) * factor, -float("inf"))
         new_max = tl.maximum(maximum, tl.max(scores, 0))
         alpha = tl.exp(maximum - new_max)
         weights = tl.exp(scores - new_max)

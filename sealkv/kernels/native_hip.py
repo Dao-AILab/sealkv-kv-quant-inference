@@ -1,6 +1,7 @@
 """Build the gfx1201 HIP sources without CUDA translation. All launches use the caller's stream."""
 import hashlib
 import importlib.util
+import operator
 import os
 from functools import lru_cache
 from pathlib import Path
@@ -121,6 +122,39 @@ def encode(x, cb, bits, value=False, *, std=None, codes=None, scales=None, rin=1
     launch("encode", [x, x if normalized else None, std, cb, codes, scales, lengths, slots],
            [rows, rin, rout, bits, value, heads, pool_slots, batch, row_offset, cb.dtype == torch.float16])
     return codes
+
+
+def block_mean_residual(x_rows, nb, base, u, mus):
+    """Validate the prefill views before passing their raw pointers to block_means<false>."""
+    nb = operator.index(nb)
+    if x_rows.ndim != 3 or x_rows.dtype != torch.bfloat16 or x_rows.shape[2] != 128:
+        raise ValueError("x_rows must be BF16 [groups, rows, 128]")
+    groups = x_rows.shape[0]
+    rows = 16 * nb
+    # Seal::chunk and the HIP grid size are computed with signed 32-bit integers.
+    if nb < 0 or rows >= 2**31 or groups * nb >= 2**31:
+        raise ValueError("nb is outside the supported HIP launch range")
+    if nb == 0 or groups == 0:
+        return
+    if x_rows.shape[1] < rows or x_rows.stride()[1:] != (128, 1):
+        raise ValueError(f"x_rows needs at least {rows} rows per group with strides (128, 1)")
+
+    def check_capacity(name, tensor, elements):
+        if (tensor.storage_offset() + elements) * tensor.element_size() > tensor.untyped_storage().nbytes():
+            raise ValueError(f"{name} storage is too small")
+
+    # A slice of a longer prompt keeps the original stride between groups.
+    check_capacity("x_rows", x_rows, (groups - 1) * x_rows.stride(0) + rows * 128)
+    for name, tensor, dtype, shape in (
+        ("base", base, torch.float32, (groups, rows, 128)),
+        ("u", u, torch.uint8, (groups, nb, 128)),
+        ("mus", mus, torch.bfloat16, (groups, nb)),
+    ):
+        if tensor.dtype != dtype or tensor.shape != shape or not tensor.is_contiguous():
+            raise ValueError(f"{name} must be contiguous {dtype} {shape}")
+        check_capacity(name, tensor, tensor.numel())
+    launch("seal", [x_rows, None, None, None, None, base, None, u, mus],
+           [1, groups, 1, nb, rows, 0, 1, x_rows.stride(0), 0])
 
 
 def deviations(x, out=None):

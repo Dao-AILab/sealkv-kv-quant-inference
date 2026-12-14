@@ -11,12 +11,27 @@ separately. It also masks the K/V fragment for tokens past the sequence length b
 The shipped codebook can represent distinct residuals that disappear when added to a mean of 96 and rounded
 to BF16. The key regression checks that attention distinguishes those tokens. The value regression gives
 two blocks opposite means and equal probability mass so their residual remains observable in the output.
-Two tail cases fill unused sink and ring rows with NaN and infinity. All four cases run against independent
-FP32 attention for K4V4, K4V2 and K2V2 in both split and unsplit modes on R9700.
+Two tail cases fill unused sink and ring rows with NaN and infinity. The HIP and Triton reference backends
+both mask those rows before loading K/V. All four cases run against independent FP32 attention for K4V4,
+K4V2 and K2V2 in both split and unsplit modes on R9700.
+
+The HIP block-mean tests intercept invalid calls before the raw-pointer launch. They vary dtype, shape,
+stride, row count and backing storage for each of `x_rows`, `base`, `u` and `mus`. A valid prompt slice
+with a nonzero storage offset and a larger group stride matches the codec bit for bit. The same test
+checks that a stepped row view and a negative block count are rejected.
+
+The same 69 tests ran on an R9700 with the code from `d4c8506` and with the buffer checks and Triton
+masks applied. All 12 reference padding cases reproduced NaN outputs on `d4c8506`.
+
+| R9700 regression | Passed at `d4c8506` | Passed after fixes |
+|---|---:|---:|
+| HIP block-mean buffers and prompt slice | 0/21 | 21/21 |
+| Triton reference sink and ring padding | 0/12 | 12/12 |
+| HIP sink and ring padding | 12/12 | 12/12 |
+| Key and value residuals across both backends | 24/24 | 24/24 |
 
 ```bash
-python -m pytest -q tests/test_native_hip.py -k grouped_block_means_and_tail
-# Original binary: 24 failed. Corrected binary: 24 passed.
+python -m pytest -q tests/test_native_hip.py -k 'block_mean_residual or grouped_block_means_and_tail'
 ```
 
 ## WikiText-2 after the correction
@@ -120,8 +135,8 @@ The K4, K2 and V2 encoders produced bit-identical packed codes to the existing i
 rows per layout. Cross-read/write tests exercise both pool implementations. Independent FP32 attention
 tests cover GQA ratios 1–8, discontiguous slots, sink/ring boundaries, empty partials and graph replay.
 
-After the grouped attention change the ROCm test environment passed 227 CPU tests and 127 operator tests
-(68 skipped). Each width passed 37 pool and service integration tests (one skipped per width). A project
+After the buffer and padding fixes the ROCm test environment passed 227 CPU tests and 172 operator tests
+(68 Hopper-specific cases skipped). Each width passed 37 pool and service integration tests (one skipped per width). A project
 environment using the trimmed ROCm requirements served a Qwen3-0.6B HTTP completion. In the original qualification, Qwen3-0.6B ran in eager and graph modes, and Qwen3-8B graph generation passed
 at TP1 and TP2 for all three widths. Each TP2 rank owned four KV heads across 36 layers.
 Two processes built and loaded the installed wheel against one empty cache and replayed graphs on

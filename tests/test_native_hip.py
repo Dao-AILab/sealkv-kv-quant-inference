@@ -91,6 +91,62 @@ def test_codebook_dtype_and_stride(monkeypatch):
         assert torch.equal(fn(rows, cb), old)
 
 
+@pytest.mark.parametrize("name", ["x_rows", "base", "u", "mus"])
+@pytest.mark.parametrize("fault", ["dtype", "shape", "stride", "too_small", "storage"])
+def test_block_mean_residual_rejects_invalid_buffers(monkeypatch, name, fault):
+    from sealkv.kernels import encoders
+
+    monkeypatch.setenv("SEALKV_RADEON_BACKEND", "hip")
+    # A regression must fail the test before the raw-pointer kernel can write past a buffer.
+    monkeypatch.setattr(native_hip, "launch", lambda *args: pytest.fail("unexpected HIP launch"))
+    buffers = {
+        "x_rows": torch.empty(2, 32, 128, dtype=torch.bfloat16, device="cuda"),
+        "base": torch.empty(2, 32, 128, dtype=torch.float32, device="cuda"),
+        "u": torch.empty(2, 2, 128, dtype=torch.uint8, device="cuda"),
+        "mus": torch.empty(2, 2, dtype=torch.bfloat16, device="cuda"),
+    }
+    t = buffers[name]
+    if fault == "dtype":
+        buffers[name] = t.new_empty(t.shape, dtype=torch.bfloat16 if name == "base" else torch.float32)
+    elif fault == "shape":
+        buffers[name] = t.flatten()
+    elif fault == "stride":
+        buffers[name] = t.new_empty((*t.shape, 2))[..., 0]
+    elif fault == "too_small":
+        buffers[name] = t[:, :-1].contiguous()
+    else:
+        # A view can keep its original metadata after its backing storage shrinks.
+        view = t.new_empty((t.numel() + 1,))[1:].view_as(t)
+        view.untyped_storage().resize_(t.nbytes)
+        buffers[name] = view
+    with pytest.raises(ValueError, match=name):
+        encoders.block_mean_residual(nb=2, **buffers)
+
+
+def test_block_mean_residual_prompt_slice(monkeypatch):
+    from sealkv import codec
+    from sealkv.kernels import encoders
+
+    monkeypatch.setenv("SEALKV_RADEON_BACKEND", "hip")
+    # Keep the prompt's group stride and a nonzero storage offset. Only the first 32 rows are read.
+    x = torch.randn(2, 192, 128, device="cuda", dtype=torch.bfloat16)[:, 128:]
+    base = x.new_empty((2, 32, 128), dtype=torch.float32)
+    u = x.new_empty((2, 2, 128), dtype=torch.uint8)
+    mus = x.new_empty((2, 2))
+    encoders.block_mean_residual(x, 2, base, u, mus)
+    blocks = x[:, :32].reshape(2, 2, 16, 128)
+    expected_u, expected_mus, mean = codec.int4_block_mean(blocks)
+    assert torch.equal(u, expected_u)
+    assert torch.equal(mus, expected_mus)
+    assert torch.equal(base, (blocks.float() - mean.unsqueeze(-2)).reshape_as(base))
+
+    monkeypatch.setattr(native_hip, "launch", lambda *args: pytest.fail("unexpected HIP launch"))
+    with pytest.raises(ValueError, match="x_rows"):
+        encoders.block_mean_residual(x[:, ::2], 2, base, u, mus)
+    with pytest.raises(ValueError, match="nb"):
+        encoders.block_mean_residual(x, -1, base, u, mus)
+
+
 def test_empty_seal_preserves_pool(monkeypatch):
     from sealkv.kernels import encoders
     from sealkv_vllm import backend, seal_kernels
@@ -154,11 +210,12 @@ def test_pool_interoperability_and_middle_fields(monkeypatch):
 
 @pytest.mark.parametrize("arm", ["k4v4", "k4v2", "k2v2"])
 @pytest.mark.parametrize("balanced", [True, False])
+@pytest.mark.parametrize("backend", ["hip", "reference"])
 @pytest.mark.parametrize("case", ["key_residual", "value_residual", "sink_padding", "ring_padding"])
-def test_grouped_block_means_and_tail(monkeypatch, arm, balanced, case):
+def test_grouped_block_means_and_tail(monkeypatch, arm, balanced, backend, case):
     from sealkv import codec
 
-    monkeypatch.setenv("SEALKV_RADEON_BACKEND", "hip")
+    monkeypatch.setenv("SEALKV_RADEON_BACKEND", backend)
     bench = importlib.import_module("sealkv.bench." + arm)
     oracle = importlib.import_module("tests._builders" if arm == "k4v4" else "tests.test_kernel_" + arm)
     a = {k: torch.zeros_like(t[:, :1].contiguous()) for k, t in bench.make_args(1, 416).items()}

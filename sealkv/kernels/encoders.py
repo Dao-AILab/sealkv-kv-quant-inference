@@ -200,10 +200,9 @@ def block_mean_residual(x_rows: torch.Tensor, nb: int, base: torch.Tensor, u: to
     """Exact ``sealkv.codec.int4_block_mean`` + residual for ``x_rows`` (bf16
     ``[G, >=16*nb, 128]``, row stride 128) into ``base`` (fp32 ``[G, 16*nb, 128]``), ``u``
     (uint8 ``[G, nb, 128]``), ``mus`` (bf16 ``[G, nb]``)."""
-    if nb == 0 or x_rows.shape[0] == 0:
-        return
     if native_hip.enabled():
-        native_hip.launch("seal", [x_rows, None, None, None, None, base, None, u, mus],
-                          [1, x_rows.shape[0], 1, nb, nb * 16, 0, 1, x_rows.stride(0), 0])
+        native_hip.block_mean_residual(x_rows, nb, base, u, mus)
+        return
+    if nb == 0 or x_rows.shape[0] == 0:
         return
     module().block_mean_residual(x_rows, x_rows.stride(0), nb, base, u, mus)
