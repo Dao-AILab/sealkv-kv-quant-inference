@@ -2,7 +2,7 @@
 
 [Paper](https://arxiv.org/abs/2612.02036) · [NVIDIA setup](#nvidia-h100-cuda) · [AMD setup](#amd-radeon-ai-pro-r9700-rocm) · [Results](#results)
 
-SealKV uses Computed Permutation Trellis Coding (CPTC) to compress the KV cache.
+SealKV uses [Computed Permutation Trellis Coding (CPTC)](https://arxiv.org/abs/2611.22019) to compress the KV cache.
 Its fused CUDA and HIP attention kernels read 2- to 4-bit codes directly, so vLLM can serve more requests
 on a single GPU.
 
