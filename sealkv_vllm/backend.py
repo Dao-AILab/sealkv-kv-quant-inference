@@ -1095,6 +1095,9 @@ def _install_finish_hook():
     except Exception:
         return
     orig = GPUModelRunner._update_states
+    trace_prefix = os.environ.get("SEALKV_LENGTH_TRACE")
+    if trace_prefix:
+        from .length_trace import record_lengths
 
     def _refresh(ib):
         try:
@@ -1108,6 +1111,7 @@ def _install_finish_hook():
                 f.write(f"finish hook refresh error: {e!r}\n")
 
     def _update_states(self, scheduler_output, *a, **kw):
+        nonlocal trace_prefix
         # Does this step schedule any prompt (a new or a resumed request)? forward() needs to know,
         # without a device sync, when a step that looks like pure decode also carries a prompt.
         try:
@@ -1134,6 +1138,12 @@ def _install_finish_hook():
                         f.write(f"rid={rid} finished but unknown key (never seen live)\n")
         r = orig(self, scheduler_output, *a, **kw)
         _refresh(self.input_batch)        # requests admitted in this step
+        if trace_prefix:
+            try:
+                record_lengths(trace_prefix, self.input_batch, scheduler_output.num_scheduled_tokens)
+            except (OSError, AttributeError, LookupError, TypeError, ValueError) as exc:
+                _log().warning("Disabling SealKV length tracing (%s)", type(exc).__name__)
+                trace_prefix = None
         return r
 
     GPUModelRunner._update_states = _update_states

@@ -74,6 +74,32 @@ The comparison retains the fixed BF16 regions, alignment and guard rows in every
 It excludes scratch buffers and vLLM bookkeeping. Actual GPU usage and the savings from a
 different allocator require separate measurements.
 
+### Replay a serving trace
+
+Use a [worker trace](../sealkv_vllm/README.md#supported-configurations) or supply a JSONL file
+with one array of scheduled context lengths per step. This example needs only Python.
+
+```bash
+printf '%s\n' '[128,385]' '[129,386]' '[130]' > lengths.jsonl
+python -m efficiency.serving.slot_capacity --trace lengths.jsonl --max-model-len 8192 \
+    --max-num-seqs 8 --page-tokens 32 --budget-mib 2048
+```
+
+The optional budget covers KV tensors only. Leave separate space for model weights, scratch
+space, graphs, bookkeeping and allocator overhead. For the current fixed stores,
+`max_fixed_seqs_in_budget` holds the context limit constant. Conversely, `fixed_context_cap`
+holds concurrency constant and finds the largest length up to the configured limit that fits.
+Zero means no feasible setting. Check any reduced limit against future prompt and generation
+lengths as well as `max_observed_length`.
+
+The other fields model a possible layout that pages only the compressed middle. The dense
+regions stay allocated for every slot and the dummy retains its full allocation. Each scheduled
+request needs pages through the row the sealer writes (length minus 354), with at least one
+page for early writes. Page sizes must be multiples of 32 rows. An unscheduled request contributes
+no middle pages. This assumes immediate reclamation and excludes page tables and prefix sharing.
+The mean weights steps equally. The peak is the largest simultaneous demand in the trace.
+The tool leaves allocation and the server configuration unchanged.
+
 ## Prefill encoders
 
 ```bash

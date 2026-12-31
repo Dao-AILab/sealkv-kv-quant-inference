@@ -74,6 +74,13 @@ Memory per request is `sealkv.bits.per_slot_bytes(max_model_len, kbits, vbits, n
 384-token BF16 sink and window plus the sealed middle (141 / 109 / 77 bytes per token per head for K4V4 / K4V2 /
 K2V2, against 512 for BF16). `install()` and `ENGINE CONFIG OK` print the resulting pool size.
 
+For a capacity study, set `SEALKV_LENGTH_TRACE=/path/to/run` before installing the plugin.
+Each worker appends one JSON array of context lengths per nonempty scheduler step to
+`/path/to/run.<pid>.jsonl`. Use a fresh prefix per run and replay one worker at a time.
+Lengths come from the vLLM 0.16 CPU input batch after scheduling. The file contains no token
+IDs, request IDs or text. Leave tracing off for timings because it writes on each step.
+See [capacity replay](../efficiency/README.md#replay-a-serving-trace) for budget planning.
+
 ## CUDA graphs
 
 After warm-up every decode step replays a captured CUDA graph, which never re-enters Python. Monkeypatches,
