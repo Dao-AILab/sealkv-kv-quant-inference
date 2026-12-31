@@ -53,6 +53,27 @@ python efficiency/serving/e2e_prefill.py --arm k4v4 --mode e2e --prompt-tokens 1
 `--mode e2e` generates exactly `--gen` tokens per request and reports B x gen / wall time, prefill included; the
 batch defaults to the largest that fits in 95% of device memory.
 
+### KV capacity for mixed context lengths
+
+Estimate the KV tensors reserved for a single batch on CPU, without starting vLLM.
+Pass the current context length of each active request, including generated tokens.
+For example, with four slots on Qwen3-8B (36 layers, 8 KV heads, head dimension 128), run
+
+```bash
+python -m efficiency.serving.slot_capacity --max-model-len 65536 --max-num-seqs 4 --lengths 1024 4096 16384 65536
+```
+
+For each serving width, `reserved_bytes` includes the full pool and splits into four parts.
+
+- `right_sized_bytes` sizes each active slot for its current length using `sealkv.bits.per_slot_bytes`.
+- `active_slack_bytes` is the extra capacity from sizing those slots for `max_model_len`.
+- `idle_bytes` covers unoccupied slots.
+- `dummy_bytes` covers the extra slot for CUDA graph padding.
+
+The comparison retains the fixed BF16 regions, alignment and guard rows in every active slot.
+It excludes scratch buffers and vLLM bookkeeping. Actual GPU usage and the savings from a
+different allocator require separate measurements.
+
 ## Prefill encoders
 
 ```bash
