@@ -53,6 +53,53 @@ python efficiency/serving/e2e_prefill.py --arm k4v4 --mode e2e --prompt-tokens 1
 `--mode e2e` generates exactly `--gen` tokens per request and reports B x gen / wall time, prefill included; the
 batch defaults to the largest that fits in 95% of device memory.
 
+### KV capacity for mixed context lengths
+
+Estimate the KV tensors reserved for a single batch on CPU, without starting vLLM.
+Pass the current context length of each active request, including generated tokens.
+For example, with four slots on Qwen3-8B (36 layers, 8 KV heads, head dimension 128), run
+
+```bash
+python -m efficiency.serving.slot_capacity --max-model-len 65536 --max-num-seqs 4 --lengths 1024 4096 16384 65536
+```
+
+For each serving width, `reserved_bytes` includes the full pool and splits into four parts.
+
+- `right_sized_bytes` sizes each active slot for its current length using `sealkv.bits.per_slot_bytes`.
+- `active_slack_bytes` is the extra capacity from sizing those slots for `max_model_len`.
+- `idle_bytes` covers unoccupied slots.
+- `dummy_bytes` covers the extra slot for CUDA graph padding.
+
+The comparison retains the fixed BF16 regions, alignment and guard rows in every active slot.
+It excludes scratch buffers and vLLM bookkeeping. Actual GPU usage and the savings from a
+different allocator require separate measurements.
+
+### Replay a serving trace
+
+Use a [worker trace](../sealkv_vllm/README.md#supported-configurations) or supply a JSONL file
+with one array of scheduled context lengths per step. This example needs only Python.
+
+```bash
+printf '%s\n' '[128,385]' '[129,386]' '[130]' > lengths.jsonl
+python -m efficiency.serving.slot_capacity --trace lengths.jsonl --max-model-len 8192 \
+    --max-num-seqs 8 --page-tokens 32 --budget-mib 2048
+```
+
+The optional budget covers KV tensors only. Leave separate space for model weights, scratch
+space, graphs, bookkeeping and allocator overhead. For the current fixed stores,
+`max_fixed_seqs_in_budget` holds the context limit constant. Conversely, `fixed_context_cap`
+holds concurrency constant and finds the largest length up to the configured limit that fits.
+Zero means no feasible setting. Check any reduced limit against future prompt and generation
+lengths as well as `max_observed_length`.
+
+The other fields model a possible layout that pages only the compressed middle. The dense
+regions stay allocated for every slot and the dummy retains its full allocation. Each scheduled
+request needs pages through the row the sealer writes (length minus 354), with at least one
+page for early writes. Page sizes must be multiples of 32 rows. An unscheduled request contributes
+no middle pages. This assumes immediate reclamation and excludes page tables and prefix sharing.
+The mean weights steps equally. The peak is the largest simultaneous demand in the trace.
+The tool leaves allocation and the server configuration unchanged.
+
 ## Prefill encoders
 
 ```bash
